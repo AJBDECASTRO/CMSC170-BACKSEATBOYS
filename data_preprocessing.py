@@ -1,6 +1,28 @@
-# Runs the complete data loading and preprocessing pipeline, returning feature matrix X, label array y, and metadata.
+# Runs the complete data loading and preprocessing pipeline: reads the CSV into
+# records, fits encoders on the training split only, and transforms records into
+# a numeric feature matrix (or a token list for categorical Naive Bayes).
 import csv
+import random
 import numpy as np
+
+# Fields encoded as one-hot blocks (vocabulary is fit on the training split only)
+CATEGORICAL_FIELDS = ('party', 'region', 'position', 'province')
+
+# High-cardinality fields compressed into a single numeric column instead of
+# thousands of near-empty one-hot columns
+FREQUENCY_FIELDS = ('city', 'surname')
+
+# Unscaled numeric columns, standardized with training-split statistics
+NUMERIC_FIELDS = ('city_freq', 'surname_freq', 'surname_target', 'year')
+
+# Smoothing strength for the surname target encoding
+TARGET_SMOOTHING = 20.0
+
+# A category must appear at least this often to get its own Naive Bayes token;
+# rarer values are bucketed so the token vocabulary stays small
+TOKEN_MIN_CITY = 50
+TOKEN_MIN_SURNAME = 5
+
 
 def load_dataset(file_path):
     """
@@ -14,133 +36,203 @@ def load_dataset(file_path):
             rows.append(row)
     return rows
 
+
+def _clean(value, default='UNKNOWN'):
+    """Strips a cell, upper-cases it, and substitutes a default when empty."""
+    text = str(value).strip().upper()
+    return text if text else default
+
+
 def extract_features(rows):
     """
-    Iterates through raw spreadsheet rows, extracts target categorical values 
-    (Party, Region, Position) and numerical/target fields (Year, fat), cleans and 
-    normalizes string cases, handles missing data defaults, and parses numeric types.
+    Iterates through raw spreadsheet rows and builds one record dict per row,
+    holding the party, region, province, city, position, surname and year,
+    alongside the binary 'fat' (dynasty) label.
     """
-    parties = []
-    regions = []
-    positions = []
-    years = []
-    fats = []
-    
+    records = []
+    labels = []
+
     for i in range(1, len(rows)):
         row = rows[i]
-        party_val = row[2] if len(row) > 2 and row[2] != '' else 'UNKNOWN'
-        region_val = row[3] if len(row) > 3 and row[3] != '' else 'UNKNOWN'
-        pos_val = row[6] if len(row) > 6 and row[6] != '' else 'UNKNOWN'
-        year_val = row[7] if len(row) > 7 and row[7] != '' else '2004'
-        fat_val = row[8] if len(row) > 8 and row[8] != '' else '0'
-        
-        parties.append(str(party_val).strip().upper())
-        regions.append(str(region_val).strip().upper())
-        positions.append(str(pos_val).strip().upper())
-        
+
+        def cell(idx, default=''):
+            return row[idx] if len(row) > idx else default
+
+        record = {
+            'party': _clean(cell(2)),
+            'region': _clean(cell(3)),
+            'province': _clean(cell(4)),
+            'city': _clean(cell(5)),
+            'position': _clean(cell(6)),
+            'surname': _clean(cell(1)),
+        }
+
+        year_val = cell(7, '2004')
         try:
-            years.append(float(year_val))
+            record['year'] = float(year_val)
         except ValueError:
-            years.append(2004.0)
-            
+            record['year'] = 2004.0
+
+        fat_val = cell(8, '0')
         try:
-            fats.append(int(float(fat_val)))
+            fat = int(float(fat_val))
         except ValueError:
-            fats.append(0)
-            
-    return parties, regions, positions, years, fats
+            fat = 0
 
-def get_unique_items(items_list):
-    """
-    Extracts sorted unique category values using set
-    """
-    unique_set = set()
-    for item in items_list:
-        unique_set.add(item)
-    return sorted(list(unique_set))
+        records.append(record)
+        labels.append(fat)
 
-def build_mapping(unique_items):
-    """
-    Constructs an index mapping dictionary that maps each unique category string 
-    to a unique integer index for one-hot vector positioning. (In this case, if it belongs in a fat dynasty or not)
-    """
-    mapping = {}
-    for i in range(len(unique_items)):
-        mapping[unique_items[i]] = i
-    return mapping
+    return records, labels
 
-def compute_mean_std(values_list):
-    """
-    Computes the numerical mean and standard deviation of a list of numbers 
-    to facilitate z-score.
-    """
-    total = 0.0
-    count = 0.0
-    for val in values_list:
-        total += val
-        count += 1.0
-    mean = total / count if count > 0 else 0.0
-    
-    variance_sum = 0.0
-    for val in values_list:
-        diff = val - mean
-        variance_sum += diff * diff
-    variance = variance_sum / count if count > 0 else 1.0
-    std = variance ** 0.5
-    if std == 0.0:
-        std = 1.0
-    return mean, std
 
-def encode_features(parties, regions, positions, years):
+def _raw_numeric(records, enc):
     """
-    Encodes categorical features into sparse one-hot binary vectors, standardizes 
-    the numerical year feature via z-score scaling, and compiles everything into 
-    a 2D NumPy feature matrix X along with a metadata dictionary.
+    Builds the unscaled numeric columns (city/surname frequency, smoothed
+    surname target mean, year) for a list of records.
     """
-    unique_parties = get_unique_items(parties)
-    unique_regions = get_unique_items(regions)
-    unique_positions = get_unique_items(positions)
-    
-    party_map = build_mapping(unique_parties)
-    region_map = build_mapping(unique_regions)
-    position_map = build_mapping(unique_positions)
-    
-    year_mean, year_std = compute_mean_std(years)
-    
-    encoded_matrix = []
-    for i in range(len(parties)):
-        p_vec = [0.0] * len(unique_parties)
-        if parties[i] in party_map:
-            p_vec[party_map[parties[i]]] = 1.0
-            
-        r_vec = [0.0] * len(unique_regions)
-        if regions[i] in region_map:
-            r_vec[region_map[regions[i]]] = 1.0
-            
-        pos_vec = [0.0] * len(unique_positions)
-        if positions[i] in position_map:
-            pos_vec[position_map[positions[i]]] = 1.0
-            
-        norm_year = (years[i] - year_mean) / year_std
-        
-        feature_vector = p_vec + r_vec + pos_vec + [norm_year]
-        encoded_matrix.append(feature_vector)
-        
-    return np.array(encoded_matrix, dtype=float), {
-        'party_map': party_map,
-        'region_map': region_map,
-        'position_map': position_map,
-        'year_mean': year_mean,
-        'year_std': year_std
+    n = len(records)
+    city_counts = enc['field_counts']['city']
+    surname_counts = enc['field_counts']['surname']
+    surname_positives = enc['surname_positives']
+    smoothing = enc['smoothing']
+    prior = enc['prior']
+    n_train = enc['n_train'] if enc['n_train'] else 1
+
+    numeric = np.zeros((n, len(NUMERIC_FIELDS)), dtype=float)
+    for i, r in enumerate(records):
+        city_freq = city_counts.get(r['city'], 0) / n_train
+        surname_freq = surname_counts.get(r['surname'], 0) / n_train
+        count = surname_counts.get(r['surname'], 0)
+        if count > 0:
+            # Smoothed target mean: shrinks toward the class prior for rare names
+            surname_target = (surname_positives.get(r['surname'], 0) + smoothing * prior) \
+                / (count + smoothing)
+        else:
+            surname_target = prior
+        numeric[i] = (city_freq, surname_freq, surname_target, r['year'])
+    return numeric
+
+
+def fit_encoders(records, labels):
+    """
+    Learns every mapping needed to transform records: one-hot vocabularies,
+    frequency tables, the smoothed surname target mean, and year standardization
+    statistics. Fit this on the training split only so the test set stays unseen.
+    """
+    n = len(records)
+    enc = {
+        'cat_maps': {},
+        'field_counts': {},
+        'surname_positives': {},
+        'numeric_stats': {},
+        'token_keep': {},
+        'prior': (sum(labels) / n) if n else 0.0,
+        'smoothing': TARGET_SMOOTHING,
+        'n_train': n,
     }
 
-def preprocess_pipeline(file_path):
+    for field in CATEGORICAL_FIELDS:
+        values = sorted({r[field] for r in records})
+        enc['cat_maps'][field] = {v: i for i, v in enumerate(values)}
+
+    for field in ('city', 'surname'):
+        counts = {}
+        for r in records:
+            counts[r[field]] = counts.get(r[field], 0) + 1
+        enc['field_counts'][field] = counts
+
+    for r, label in zip(records, labels):
+        surname = r['surname']
+        enc['surname_positives'][surname] = enc['surname_positives'].get(surname, 0) + label
+
+    # Bucket rare values so Naive Bayes does not pay for a huge token vocabulary
+    enc['token_keep']['city'] = {
+        c for c, count in enc['field_counts']['city'].items() if count >= TOKEN_MIN_CITY
+    }
+    enc['token_keep']['surname'] = {
+        s for s, count in enc['field_counts']['surname'].items() if count >= TOKEN_MIN_SURNAME
+    }
+
+    # Standardize numeric columns with training-split mean and std
+    raw = _raw_numeric(records, enc)
+    means = raw.mean(axis=0) if n else np.zeros(len(NUMERIC_FIELDS))
+    stds = raw.std(axis=0) if n else np.ones(len(NUMERIC_FIELDS))
+    stds[stds == 0.0] = 1.0
+    for j, field in enumerate(NUMERIC_FIELDS):
+        enc['numeric_stats'][field] = (means[j], stds[j])
+
+    return enc
+
+
+def transform(records, enc):
     """
-    Executes the end-to-end preprocessing pipeline by sequentially loading data, 
-    extracting features, encoding matrices, and returning X, y, and metadata.
+    Converts records into the numeric feature matrix used by k-NN and the
+    Perceptron: one-hot blocks for the low-cardinality fields plus standardized
+    frequency/target/year columns.
     """
-    rows = load_dataset(file_path)
-    parties, regions, positions, years, fats = extract_features(rows)
-    X, metadata = encode_features(parties, regions, positions, years)
-    y = np.array(fats, dtype=int)
-    return X, y, metadata, parties, regions, positions, years
+    n = len(records)
+    blocks = []
+
+    for field in CATEGORICAL_FIELDS:
+        mapping = enc['cat_maps'][field]
+        block = np.zeros((n, len(mapping)), dtype=float)
+        for i, r in enumerate(records):
+            j = mapping.get(r[field])
+            if j is not None:
+                block[i, j] = 1.0
+        blocks.append(block)
+
+    numeric = _raw_numeric(records, enc)
+    for j, field in enumerate(NUMERIC_FIELDS):
+        mean, std = enc['numeric_stats'][field]
+        numeric[:, j] = (numeric[:, j] - mean) / std
+    blocks.append(numeric)
+
+    return np.hstack(blocks)
+
+
+def records_to_tokens(records, enc):
+    """
+    Converts records into fixed-length token tuples for categorical Naive Bayes:
+    one discrete token per attribute, with rare cities/surnames folded into
+    OTHER/RARE buckets so the vocabulary stays manageable.
+    """
+    keep = enc['token_keep']
+    tokens = []
+    for r in records:
+        city = r['city'] if r['city'] in keep['city'] else 'OTHER'
+        surname = r['surname'] if r['surname'] in keep['surname'] else 'RARE'
+        tokens.append((
+            'PARTY:' + r['party'],
+            'REGION:' + r['region'],
+            'POSITION:' + r['position'],
+            'PROVINCE:' + r['province'],
+            'CITY:' + city,
+            'SURNAME:' + surname,
+            'YEAR:' + str(int(r['year'])),
+        ))
+    return tokens
+
+
+def stratified_split(labels, test_fraction=0.30, seed=42):
+    """
+    Returns (train_indices, test_indices) for a shuffled, class-stratified split
+    so both sides keep the same class balance as the full dataset.
+    """
+    rng = random.Random(seed)
+    by_class = {}
+    for i, label in enumerate(labels):
+        by_class.setdefault(label, []).append(i)
+
+    train, test = [], []
+    for indices in by_class.values():
+        rng.shuffle(indices)
+        n_test = int(round(len(indices) * test_fraction))
+        if len(indices) > 1:
+            n_test = max(1, min(n_test, len(indices) - 1))
+        test.extend(indices[:n_test])
+        train.extend(indices[n_test:])
+
+    rng.shuffle(train)
+    rng.shuffle(test)
+    return np.array(train, dtype=int), np.array(test, dtype=int)

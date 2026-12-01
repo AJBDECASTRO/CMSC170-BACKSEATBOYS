@@ -1,94 +1,67 @@
-def train_perceptron(X_train, y_train, learning_rate=0.01, bias_weight=0.1, max_iterations=5):
+# Bipolar Perceptron. Each weight update is a single vectorized NumPy operation,
+# so the full dataset trains in seconds instead of minutes.
+import numpy as np
+
+
+def train_perceptron(X_train, y_train, learning_rate=0.05, bias_weight=0.0,
+                     max_iterations=20, seed=42):
     """
-    Trains a bipolar Perceptron model using iterative weight adjustments 
-    based on misclassified samples up to max_iterations.
+    Trains a bipolar Perceptron on the training matrix. Samples are shuffled each
+    epoch and weights are updated online, one misclassified sample at a time,
+    until the epoch produces no errors or max_iterations is reached.
     """
-    dataset = []
-    for i in range(len(X_train)):
-        # Prepend bias term x0 = 1.0 to feature vector
-        x_values = [1.0] + list(X_train[i])
-        # Map binary target classes (0 -> -1.0, 1 -> 1.0) for bipolar thresholding
-        target_d = 1.0 if y_train[i] == 1 else -1.0
-        dataset.append((x_values, target_d))
+    X = np.asarray(X_train, dtype=np.float64)
+    n_samples, n_features = X.shape
 
-    num_features = len(X_train[0])
-    weights = [bias_weight] + [0.0] * num_features
-    threshold = 0.0
-    
-    iteration = 0
-    converged = False
+    # Prepend bias term x0 = 1.0 to every feature vector
+    X_bias = np.hstack([np.ones((n_samples, 1)), X])
 
-    # Iteratively update weights until convergence or max iterations reached
-    while not converged and iteration < max_iterations:
-        iteration += 1
-        converged = True
+    # Map binary target classes (0 -> -1.0, 1 -> 1.0) for bipolar thresholding
+    targets = np.where(np.asarray(y_train) == 1, 1.0, -1.0)
 
-        for x_values, target_d in dataset:
-            # Compute linear combination v = sum(x_i * w_i)
-            v = 0.0
-            for i in range(len(x_values)):
-                v += x_values[i] * weights[i]
-            
-            # Apply threshold function for bipolar output (-1.0 or 1.0)
-            y = 1.0 if v >= threshold else -1.0
+    weights = np.zeros(n_features + 1, dtype=np.float64)
+    weights[0] = bias_weight
+    rng = np.random.default_rng(seed)
 
-            # If prediction does not match target, adjust weights: w = w + r * x * (d - y)
-            if y != target_d:
-                converged = False
-                for i in range(len(weights)):
-                    weights[i] += learning_rate * x_values[i] * (target_d - y)
-                    
-        if converged:
+    for _ in range(max_iterations):
+        updates = 0
+        for i in rng.permutation(n_samples):
+            row = X_bias[i]
+            # Linear combination v = sum(x_i * w_i), then bipolar step function
+            y_pred = 1.0 if row @ weights >= 0.0 else -1.0
+            if y_pred != targets[i]:
+                # w = w + r * x * (d - y)
+                weights += learning_rate * row * (targets[i] - y_pred)
+                updates += 1
+        if updates == 0:  # converged
             break
 
     return weights
 
+
 def predict_perceptron(weights, test_point):
     """
-    Predicts the class label for a single test point using trained Perceptron weights,
-    mapping the bipolar output back to standard binary space (0 or 1).
+    Predicts the class label for a single test point using trained Perceptron
+    weights, mapping the bipolar output back to standard binary space (0 or 1).
     """
-    x_values = [1.0] + list(test_point)
-    v = 0.0
-    for i in range(len(x_values)):
-        v += x_values[i] * weights[i]
-    
-    # Map bipolar result back to 0 or 1
-    return 1 if v >= 0.0 else 0
+    x_values = np.concatenate(([1.0], np.asarray(test_point, dtype=np.float64)))
+    return 1 if x_values @ np.asarray(weights) >= 0.0 else 0
 
-def run_perceptron_experiment(X_train, y_train, X_test, y_test, lr=0.01, bias=0.1, max_iter=5):
+
+def run_perceptron_experiment(X_train, y_train, X_test, y_test, lr=0.05, bias=0.0,
+                              max_iter=20, seed=42):
     """
-    Trains the Perceptron model on training data and evaluates it against the test set, 
+    Trains the Perceptron and scores the whole test matrix in one pass,
     returning test accuracy, final weights, and prediction outputs.
     """
-    weights = train_perceptron(X_train, y_train, learning_rate=lr, bias_weight=bias, max_iterations=max_iter)
-    
-    correct = 0
-    predictions = []
-    
-    tp = tn = fp = fn = 0
-    
-    # Evaluate model predictions against actual test labels
-    for i in range(len(X_test)):
-        pred = predict_perceptron(weights, X_test[i])
-        predictions.append(pred)
-        if pred == y_test[i] == 1:              # True positive
-            tp += 1
-        elif pred == y_test[i] == 0:            # True negative
-            tn += 1
-        elif pred == 1 and y_test[i] == 0:      # False positive
-            fp += 1
-        else:                                   # False negative
-            fn += 1
+    weights = train_perceptron(X_train, y_train, learning_rate=lr,
+                               bias_weight=bias, max_iterations=max_iter, seed=seed)
 
-    print('PERCEPTRON CONFUSION MATRIX')
-    print(f'{tp}\t{fn}\n{fp}\t{tn}\n')
+    X_test = np.asarray(X_test, dtype=np.float64)
+    # One matrix-vector product for every test point at once
+    scores = X_test @ weights[1:] + weights[0]
+    predictions = (scores >= 0.0).astype(int)
 
-    accuracy = ((tp + tn) / len(X_test)) * 100
-    precision = (tp / (tp + fp)) * 100
-    recall = (tp / (tp + fn)) * 100
-    f1 = 2 * ((precision * recall) / (precision + recall))
-    return (accuracy, precision, recall, f1), weights, predictions
-
-    # accuracy = (correct / len(X_test)) * 100
-    # return accuracy, weights, predictions
+    truth = np.asarray(y_test)
+    accuracy = 100.0 * float(np.mean(predictions == truth))
+    return accuracy, weights, predictions.tolist()
