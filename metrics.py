@@ -50,15 +50,15 @@ def majority_baseline(y_train, y_test):
 
 def format_report(results, baseline=None):
     """Renders evaluation dicts as an aligned table."""
-    header = f"{'model':<18}{'acc %':>8}{'prec %':>8}{'rec %':>8}{'f1 %':>8}{'tp':>7}{'fp':>7}{'fn':>7}{'tn':>7}"
+    header = f"{'model':<22}{'acc %':>8}{'prec %':>8}{'rec %':>8}{'f1 %':>8}{'tp':>7}{'fp':>7}{'fn':>7}{'tn':>7}"
     lines = [header, '-' * len(header)]
     for r in results:
         lines.append(
-            f"{r['name']:<18}{r['accuracy']:>8.2f}{r['precision']:>8.2f}"
+            f"{r['name']:<22}{r['accuracy']:>8.2f}{r['precision']:>8.2f}"
             f"{r['recall']:>8.2f}{r['f1']:>8.2f}"
             f"{r['tp']:>7}{r['fp']:>7}{r['fn']:>7}{r['tn']:>7}"
         )
     if baseline is not None:
         lines.append('-' * len(header))
-        lines.append(f"{'majority baseline':<18}{baseline:>8.2f}")
+        lines.append(f"{'majority baseline':<22}{baseline:>8.2f}")
     return '\n'.join(lines)
