@@ -61,21 +61,21 @@ def main():
 
     # --- 4. k-Nearest Neighbors (k=5, Euclidean) ---
     print("=" * 60)
-    print("EXECUTING k-NEAREST NEIGHBORS (k=5, p=2)...")
+    print("EXECUTING k-NEAREST NEIGHBORS (k=15, p=2)...")
     print("=" * 60)
     start = time.perf_counter()
-    knn_acc, knn_preds = run_knn_experiment(X_train, y_train, X_test, y_test, k=5, p=2)
+    knn_acc, knn_preds = run_knn_experiment(X_train, y_train, X_test, y_test, k=15, p=2)
     print(f"Completed in {time.perf_counter() - start:.1f}s")
     results.append(evaluate('k-NN', y_test, knn_preds))
     print(f"Sample k-NN Predictions (first 5): {knn_preds[:5]}\n")
 
     # --- 5. Perceptron ---
     print("=" * 60)
-    print("EXECUTING PERCEPTRON (lr=0.05, 20 epochs, shuffled)...")
+    print("EXECUTING PERCEPTRON (lr=0.05, 10 epochs, shuffled)...")
     print("=" * 60)
     start = time.perf_counter()
     perceptron_acc, final_weights, perceptron_preds = run_perceptron_experiment(
-        X_train, y_train, X_test, y_test, lr=0.05, bias=0.0, max_iter=20
+        X_train, y_train, X_test, y_test, lr=0.05, bias=0.0, max_iter=10
     )
     print(f"Completed in {time.perf_counter() - start:.1f}s")
     results.append(evaluate('Perceptron', y_test, perceptron_preds))
