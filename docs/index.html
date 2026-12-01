@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Philippine Political Dynasty Classification — CMSC 170</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121933;
+      --surface-2: #182142;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #60a5fa;
+      --accent-2: #34d399;
+      --accent-3: #f59e0b;
+      --danger: #f87171;
+      --max-w: 1140px;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(96, 165, 250, 0.16), transparent 60%),
+        radial-gradient(800px 450px at 85% 0%, rgba(52, 211, 153, 0.12), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 16, 32, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.2rem;
+      font-size: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    main {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.25rem 4rem;
+    }
+
+    section {
+      padding: 3.2rem 0 0;
+    }
+
+    .hero {
+      padding: 4.2rem 0 2rem;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      background: rgba(96, 165, 250, 0.1);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .subtitle {
+      max-width: 730px;
+      margin: 0 auto 1.8rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.72rem 1.25rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #081022;
+      border-color: transparent;
+    }
+
+    .btn-green {
+      background: var(--accent-2);
+      color: #062118;
+      border-color: transparent;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+    }
+
+    .stat-val {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-lbl {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      max-width: 820px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .card p,
+    .card li {
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .card ul {
+      padding-left: 1.15rem;
+      margin-top: 0.45rem;
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85em;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+      color: #dbeafe;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th,
+    td {
+      padding: 0.85rem 1rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .highlight {
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    .muted-row td {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.5rem 0.95rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: rgba(96, 165, 250, 0.16);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .cm-grid {
+      display: grid;
+      grid-template-columns: 95px 1fr 1fr;
+      gap: 0.55rem;
+      margin-top: 0.9rem;
+      align-items: center;
+      text-align: center;
+    }
+
+    .cm-head {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .cm-cell {
+      padding: 0.95rem 0.6rem;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .cm-cell strong {
+      display: block;
+      font-size: 1.25rem;
+    }
+
+    .cm-cell span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .cm-good {
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(52, 211, 153, 0.09);
+    }
+
+    .cm-bad {
+      border-color: rgba(248, 113, 113, 0.3);
+      background: rgba(248, 113, 113, 0.08);
+    }
+
+    .bars {
+      display: grid;
+      gap: 0.9rem;
+      margin-top: 0.6rem;
+    }
+
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .bar-track {
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Playground */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .field select,
+    .field input[type="number"],
+    .field input[type="text"],
+    .field input[type="file"] {
+      background: #0a0f1f;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.88rem;
+      width: 100%;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.86rem;
+      color: var(--text);
+      margin-top: 0.4rem;
+    }
+
+    .run-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.84rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-dot.ready {
+      background: var(--accent-2);
+    }
+
+    .status-dot.busy {
+      background: var(--accent-3);
+    }
+
+    .status-dot.err {
+      background: var(--danger);
+    }
+
+    pre.code-viewer {
+      width: 100%;
+      height: 340px;
+      background: #080d1a;
+      color: #dbeafe;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    pre.code-viewer code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    pre.console {
+      background: #060a14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      min-height: 200px;
+      max-height: 380px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.83rem;
+      color: #a7f3d0;
+      white-space: pre-wrap;
+    }
+
+    pre.shell {
+      background: #080d1a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+      overflow-x: auto;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+
+    .pred-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+
+    .pred-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+
+    .pred-tag {
+      display: inline-block;
+      margin-top: 0.4rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .pred-1 {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+    }
+
+    .pred-0 {
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+    }
+
+    footer {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 2.2rem 1.25rem 3rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <nav class="nav">
+      <div class="brand">CMSC 170 · <span>BACKSEATBOYS</span></div>
+      <div class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#playground">Run Live Code</a>
+        <a href="#predictor">Predict Candidate</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#results">86k Benchmarks</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="overview">
+      <div class="badge">CMSC 170 · Introduction to Artificial Intelligence</div>
+      <h1>Philippine Political Dynasty Classification</h1>
+      <p class="subtitle">
+        Predicting whether a political candidate belongs to a <strong>fat political dynasty</strong>
+        (<code>fat = 1</code>) across 86,234 Philippine election records using from-scratch
+        NumPy implementations of <strong>k-NN</strong>, <strong>Averaged Perceptron</strong>, and
+        <strong>Categorical Naïve Bayes</strong>.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-green" href="#playground">Run Python Code in Browser</a>
+        <a class="btn btn-primary" href="https://github.com/AJBDECASTRO/CMSC170-BACKSEATBOYS" target="_blank"
+          rel="noopener">
+          View Repository on GitHub
+        </a>
+        <a class="btn btn-secondary" href="#results">86k 5-Fold CV Results</a>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val">86,234</div>
+          <div class="stat-lbl">Candidate-year records (2004–2016)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">73.32% / 26.68%</div>
+          <div class="stat-lbl">Non-dynasty vs. Fat dynasty split</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">68.61%</div>
+          <div class="stat-lbl">Best 5-fold CV F1 (Averaged Perceptron)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">82.44%</div>
+          <div class="stat-lbl">Top 5-fold CV Accuracy (Cosine k-NN)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE PYTHON PLAYGROUND -->
+    <section id="playground">
+      <h2>Live Python Playground (Pyodide + NumPy)</h2>
+      <p class="section-desc">
+        Execute the actual project modules (<code>data_preprocessing.py</code>, <code>knn_model.py</code>,
+        <code>perceptron_model.py</code>, <code>naive_bayes_model.py</code>, <code>metrics.py</code>)
+        directly inside your browser using WebAssembly—no server needed. Choose your parameters below
+        and click <strong>Run Python Code</strong>.
+      </p>
+
+      <div class="card">
+        <div class="controls-grid">
+          <div class="field">
+            <label for="cfg-dataset">Dataset Source</label>
+            <select id="cfg-dataset">
+              <option value="sample">Sample CSV (3,000 rows · 211 KB)</option>
+              <option value="full">Full CSV (86,234 rows · 6.1 MB)</option>
+              <option value="upload">Upload Local CSV...</option>
+            </select>
+          </div>
+          <div class="field" id="upload-wrap" style="display:none;">
+            <label for="cfg-file">Choose CSV File</label>
+            <input type="file" id="cfg-file" accept=".csv" />
+          </div>
+          <div class="field">
+            <label for="cfg-limit">Sample Limit</label>
+            <select id="cfg-limit">
+              <option value="500">500 rows (instant)</option>
+              <option value="1500" selected>1,500 rows (~3s)</option>
+              <option value="3000">3,000 rows (~6s)</option>
+              <option value="5000">5,000 rows (if full CSV)</option>
+              <option value="0">All loaded rows</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfg-folds">Stratified CV Folds</label>
+            <select id="cfg-folds">
+              <option value="3">3 folds</option>
+              <option value="5" selected>5 folds</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfg-knn-metric">k-NN Metric</label>
+            <select id="cfg-knn-metric">
+              <option value="cosine" selected>Cosine</option>
+              <option value="euclidean">Euclidean (p=2)</option>
+              <option value="manhattan">Manhattan (p=1)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfg-knn-k">k-NN Neighbors (k)</label>
+            <select id="cfg-knn-k">
+              <option value="sweep">Auto-sweep odd 1..25</option>
+              <option value="5">k = 5</option>
+              <option value="11">k = 11</option>
+              <option value="15" selected>k = 15</option>
+              <option value="21">k = 21</option>
+              <option value="25">k = 25</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfg-perc-lr">Perceptron LR / Epochs</label>
+            <div style="display:flex;gap:0.4rem;">
+              <input id="cfg-perc-lr" type="number" step="0.05" min="0.01" max="2" value="0.2" title="Learning Rate" />
+              <input id="cfg-perc-ep" type="number" step="5" min="5" max="100" value="25" title="Epochs" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="cfg-nb-k">Naïve Bayes Smoothing (k)</label>
+            <select id="cfg-nb-k">
+              <option value="sweep">Auto-sweep (0.1..5.0)</option>
+              <option value="0.1" selected>k = 0.1</option>
+              <option value="0.5">k = 0.5</option>
+              <option value="1.0">k = 1.0</option>
+              <option value="2.0">k = 2.0</option>
+              <option value="5.0">k = 5.0</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:1.2rem;flex-wrap:wrap;margin-bottom:1.1rem;">
+          <label class="check-row"><input type="checkbox" id="cfg-knn-weighted" checked /> k-NN Distance
+            Weighting</label>
+          <label class="check-row"><input type="checkbox" id="cfg-perc-avg" checked /> Averaged Perceptron</label>
+          <label class="check-row"><input type="checkbox" id="cfg-perc-thresh" checked /> Sweep F1 Threshold</label>
+        </div>
+
+        <div class="run-bar">
+          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+            <button class="btn btn-green" id="btn-run">▶ Run Python Code</button>
+          </div>
+          <div class="status-pill">
+            <span class="status-dot" id="py-dot"></span>
+            <span id="py-status">Pyodide loads on first run (~10 MB)</span>
+          </div>
+        </div>
+
+        <div class="tabs" id="code-tabs">
+          <button class="tab-btn active" data-file="runner.py">runner.py</button>
+          <button class="tab-btn" data-file="data_preprocessing.py">data_preprocessing.py</button>
+          <button class="tab-btn" data-file="knn_model.py">knn_model.py</button>
+          <button class="tab-btn" data-file="perceptron_model.py">perceptron_model.py</button>
+          <button class="tab-btn" data-file="naive_bayes_model.py">naive_bayes_model.py</button>
+          <button class="tab-btn" data-file="metrics.py">metrics.py</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <pre class="code-viewer"><code id="code-viewer"></code></pre>
+          </div>
+          <div>
+            <pre id="py-output" class="console"
+              style="height:340px;">Click "▶ Run Python Code" to execute the 5-fold CV pipeline in your browser...</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE CANDIDATE PREDICTOR -->
+    <section id="predictor">
+      <h2>Live Candidate Predictor</h2>
+      <p class="section-desc">
+        Test a single candidate record using the exact Python <code>transform</code>, <code>records_to_tokens</code>,
+        <code>predict_knn</code>, <code>predict_perceptron</code>, and <code>predict_naive_bayes</code> functions
+        trained in-browser on the active dataset.
+      </p>
+
+      <div class="card">
+        <div class="controls-grid">
+          <div class="field">
+            <label for="cand-surname">Last Name (Surname)</label>
+            <input id="cand-surname" type="text" value="AALA" />
+          </div>
+          <div class="field">
+            <label for="cand-province">Province</label>
+            <input id="cand-province" type="text" value="DAVAO DEL NORTE" />
+          </div>
+          <div class="field">
+            <label for="cand-city">Municipality / City</label>
+            <input id="cand-city" type="text" value="CITY OF TAGUM" />
+          </div>
+          <div class="field">
+            <label for="cand-party">Political Party</label>
+            <input id="cand-party" type="text" value="LAKAS-CMD" />
+          </div>
+          <div class="field">
+            <label for="cand-region">Region</label>
+            <input id="cand-region" type="text" value="REGION XI" />
+          </div>
+          <div class="field">
+            <label for="cand-position">Position</label>
+            <select id="cand-position">
+              <option value="COUNCILOR" selected>COUNCILOR</option>
+              <option value="MAYOR">MAYOR</option>
+              <option value="VICE-MAYOR">VICE-MAYOR</option>
+              <option value="GOVERNOR">GOVERNOR</option>
+              <option value="VICE-GOVERNOR">VICE-GOVERNOR</option>
+              <option value="PROVINCIAL BOARD MEMBER">PROVINCIAL BOARD MEMBER</option>
+              <option value="MEMBER, HOUSE OF REPRESENTATIVES">MEMBER, HOUSE OF REPRESENTATIVES</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cand-year">Election Year</label>
+            <select id="cand-year">
+              <option value="2004">2004</option>
+              <option value="2007">2007</option>
+              <option value="2010" selected>2010</option>
+              <option value="2013">2013</option>
+              <option value="2016">2016</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="btn-predict">Predict Candidate</button>
+
+        <div class="pred-cards" id="pred-results">
+          <div class="pred-card">
+            <strong>k-NN (Cosine)</strong>
+            <div style="color:var(--muted);font-size:0.86rem;">Run prediction to evaluate</div>
+          </div>
+          <div class="pred-card">
+            <strong>Averaged Perceptron</strong>
+            <div style="color:var(--muted);font-size:0.86rem;">Run prediction to evaluate</div>
+          </div>
+          <div class="pred-card">
+            <strong>Categorical Naïve Bayes</strong>
+            <div style="color:var(--muted);font-size:0.86rem;">Run prediction to evaluate</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline">
+      <h2>Dataset &amp; Feature Engineering</h2>
+      <p class="section-desc">
+        Built on <code>POLDYNASTY_ATENEO_DATASET-Data.csv</code> (18,769 surnames, 1,462 cities/municipalities,
+        378 parties, 85 provinces, 17 regions, 7 positions). All encoders fit strictly on each training fold
+        to prevent data leakage.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Numeric Matrix (k-NN &amp; Perceptron)</h3>
+          <ul>
+            <li><strong>Scaled One-Hot Blocks:</strong> <code>party</code>, <code>region</code>, <code>position</code>,
+              and <code>province</code> scaled by <code>0.5</code> so the 4 binary blocks do not overpower standardized
+              numeric features.</li>
+            <li><strong>Out-of-Fold CV Target Encoding:</strong> 5-fold inner CV encoding
+              (<code>TARGET_SMOOTHING = 10.0</code>) for <code>city_target</code> and <code>surname_target</code> so no
+              training row sees its own label.</li>
+            <li><strong>Frequency &amp; Temporal Signals:</strong> Standardized <code>city_freq</code>,
+              <code>surname_freq</code>, and election <code>year</code> (~460 total dimensions).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Discrete Attribute Tokens (Naïve Bayes)</h3>
+          <ul>
+            <li><strong>Categorical Formulation:</strong> 7 attribute tokens per candidate (<code>PARTY</code>,
+              <code>REGION</code>, <code>POSITION</code>, <code>PROVINCE</code>, <code>CITY</code>,
+              <code>SURNAME</code>, <code>YEAR</code>) instead of sparse one-hot zero columns.</li>
+            <li><strong>Vocabulary Control:</strong> Cities with <code>&lt; 50</code> occurrences map to
+              <code>OTHER</code>; surnames with <code>&lt; 5</code> occurrences map to <code>RARE</code>.</li>
+            <li><strong>Cycle Binning:</strong> Election years map directly to discrete cycle tokens (<code>2004</code>,
+              <code>2007</code>, <code>2010</code>, <code>2013</code>, <code>2016</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="results">
+      <h2>Full 86,234-Row 5-Fold Stratified CV Results</h2>
+      <p class="section-desc" id="results-subtitle">
+        Precomputed benchmark across all 86,234 candidate-year records (updated automatically when you run code in the
+        playground above).
+      </p>
+
+      <div class="tabs" id="result-tabs" role="tablist">
+        <button class="tab-btn active" data-model="perc">Averaged Perceptron</button>
+        <button class="tab-btn" data-model="knn">k-NN (Cosine, k=21)</button>
+        <button class="tab-btn" data-model="nb">Categorical Naïve Bayes (k=0.1)</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 1.5rem;">
+        <div class="card">
+          <h3 id="cm-title">Averaged Perceptron — Metric Breakdown</h3>
+          <div class="bars" id="metric-bars"></div>
+        </div>
+
+        <div class="card">
+          <h3>Confusion Matrix (Out-of-Fold Rows)</h3>
+          <div class="cm-grid">
+            <div></div>
+            <div class="cm-head">Pred 0 (Non-Dynasty)</div>
+            <div class="cm-head">Pred 1 (Fat Dynasty)</div>
+
+            <div class="cm-head">Actual 0</div>
+            <div class="cm-cell cm-good"><strong id="cm-tn">51,923</strong><span>True Negative</span></div>
+            <div class="cm-cell cm-bad"><strong id="cm-fp">11,306</strong><span>False Positive</span></div>
+
+            <div class="cm-head">Actual 1</div>
+            <div class="cm-cell cm-bad"><strong id="cm-fn">5,087</strong><span>False Negative</span></div>
+            <div class="cm-cell cm-good"><strong id="cm-tp">17,918</strong><span>True Positive</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom: 1.5rem;">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Accuracy</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1-Score</th>
+              <th>TP</th>
+              <th>FP</th>
+              <th>FN</th>
+              <th>TN</th>
+            </tr>
+          </thead>
+          <tbody id="summary-tbody">
+            <tr>
+              <td>Averaged Perceptron (<code>lr=0.2</code>, 25 ep)</td>
+              <td>80.99%</td>
+              <td>61.31%</td>
+              <td class="highlight">77.89%</td>
+              <td class="highlight">68.61%</td>
+              <td>17,918</td>
+              <td>11,306</td>
+              <td>5,087</td>
+              <td>51,923</td>
+            </tr>
+            <tr>
+              <td>k-NN (<code>cosine</code>, weighted, <code>k=21</code>)</td>
+              <td class="highlight">82.44%</td>
+              <td>68.13%</td>
+              <td>64.19%</td>
+              <td>66.10%</td>
+              <td>14,768</td>
+              <td>6,909</td>
+              <td>8,237</td>
+              <td>56,320</td>
+            </tr>
+            <tr>
+              <td>Categorical Naïve Bayes (<code>k=0.1</code>)</td>
+              <td>82.30%</td>
+              <td class="highlight">69.02%</td>
+              <td>61.04%</td>
+              <td>64.79%</td>
+              <td>14,042</td>
+              <td>6,302</td>
+              <td>8,963</td>
+              <td>56,927</td>
+            </tr>
+            <tr class="muted-row">
+              <td>Majority Baseline (Always Predict 0)</td>
+              <td>73.32%</td>
+              <td>0.00%</td>
+              <td>0.00%</td>
+              <td>0.00%</td>
+              <td>0</td>
+              <td>0</td>
+              <td>23,005</td>
+              <td>63,229</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="run">
+      <h2>Run Locally via CLI</h2>
+      <p class="section-desc">Requires Python 3.10+ and NumPy.</p>
+      <pre class="shell"><code>git clone https://github.com/AJBDECASTRO/CMSC170-BACKSEATBOYS.git
+cd CMSC170-BACKSEATBOYS
+pip install numpy
+python3 main.py</code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <div>CMSC170-BACKSEATBOYS · Contributors: <strong>AJBDECASTRO</strong> &amp; <strong>TedVillanueva</strong></div>
+    <div><a href="https://github.com/AJBDECASTRO/CMSC170-BACKSEATBOYS" target="_blank" rel="noopener">GitHub
+        Repository</a></div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+  <script>
+    const EMBEDDED_MODULES = { "data_preprocessing.py": "# Runs the complete data loading and preprocessing pipeline: reads the CSV into\n# records, fits encoders on the training split only, and transforms records into\n# a numeric feature matrix (or a token list for categorical Naive Bayes).\nimport csv\nimport random\nimport numpy as np\n\n# Fields encoded as one-hot blocks (vocabulary is fit on the training split only)\nCATEGORICAL_FIELDS = ('party', 'region', 'position', 'province')\n\n# High-cardinality fields compressed into numeric frequency & CV target-encoded columns\nFREQUENCY_FIELDS = ('city', 'surname')\n\n# Unscaled numeric columns, standardized with training-split statistics\nNUMERIC_FIELDS = ('city_freq', 'city_target', 'surname_freq', 'surname_target', 'year')\n\n# Smoothing strength for target encoding (shrinks rare categories toward class prior)\nTARGET_SMOOTHING = 10.0\n\n# Scale factor for one-hot blocks so the 4 binary blocks (L2 norm = 2.0 unscaled)\n# don't overwhelm the standardized numeric features in distance/linear models.\nONEHOT_SCALE = 1.0 / (len(CATEGORICAL_FIELDS) ** 0.5)\n\n# A category must appear at least this often to get its own Naive Bayes token;\n# rarer values are bucketed so the token vocabulary stays small\nTOKEN_MIN_CITY = 50\nTOKEN_MIN_SURNAME = 5\n\n\ndef load_dataset(file_path):\n    \"\"\"\n    Opens and reads a CSV data file row by row using Python's built-in csv module,\n    storing all raw text rows into a list and returning them.\n    \"\"\"\n    rows = []\n    with open(file_path, mode='r', encoding='utf-8') as f:\n        reader = csv.reader(f)\n        for row in reader:\n            rows.append(row)\n    return rows\n\n\ndef _clean(value, default='UNKNOWN'):\n    \"\"\"Strips a cell, upper-cases it, and substitutes a default when empty.\"\"\"\n    text = str(value).strip().upper()\n    return text if text else default\n\n\ndef extract_features(rows):\n    \"\"\"\n    Iterates through raw spreadsheet rows and builds one record dict per row,\n    holding the party, region, province, city, position, surname and year,\n    alongside the binary 'fat' (dynasty) label.\n    \"\"\"\n    records = []\n    labels = []\n\n    for i in range(1, len(rows)):\n        row = rows[i]\n\n        def cell(idx, default=''):\n            return row[idx] if len(row) > idx else default\n\n        record = {\n            'party': _clean(cell(2)),\n            'region': _clean(cell(3)),\n            'province': _clean(cell(4)),\n            'city': _clean(cell(5)),\n            'position': _clean(cell(6)),\n            'surname': _clean(cell(1)),\n        }\n\n        year_val = cell(7, '2004')\n        try:\n            record['year'] = float(year_val)\n        except ValueError:\n            record['year'] = 2004.0\n\n        fat_val = cell(8, '0')\n        try:\n            fat = int(float(fat_val))\n        except ValueError:\n            fat = 0\n\n        records.append(record)\n        labels.append(fat)\n\n    return records, labels\n\n\ndef _smoothed_target(key, counts, positives, smoothing, prior):\n    \"\"\"Computes m-estimate smoothed target mean, shrinking rare keys toward prior.\"\"\"\n    count = counts.get(key, 0)\n    if count > 0:\n        return (positives.get(key, 0) + smoothing * prior) / (count + smoothing)\n    return prior\n\n\ndef _compute_oof_targets(records, labels, cv_folds=5, smoothing=TARGET_SMOOTHING, seed=42):\n    \"\"\"\n    Computes out-of-fold CV target encodings for city and surname within the\n    training split so a training row never uses its own label in its features.\n    \"\"\"\n    n = len(records)\n    city_te = np.zeros(n, dtype=float)\n    surname_te = np.zeros(n, dtype=float)\n    if n == 0:\n        return city_te, surname_te\n\n    folds = stratified_k_folds(labels, n_splits=cv_folds, seed=seed)\n    for f in range(len(folds)):\n        val_idx = folds[f]\n        tr_idx = np.concatenate([folds[j] for j in range(len(folds)) if j != f])\n        if len(tr_idx) == 0:\n            continue\n        prior = float(sum(labels[i] for i in tr_idx) / len(tr_idx))\n        c_cnt, c_pos = {}, {}\n        s_cnt, s_pos = {}, {}\n        for i in tr_idx:\n            r = records[i]\n            lbl = int(labels[i])\n            c_cnt[r['city']] = c_cnt.get(r['city'], 0) + 1\n            c_pos[r['city']] = c_pos.get(r['city'], 0) + lbl\n            s_cnt[r['surname']] = s_cnt.get(r['surname'], 0) + 1\n            s_pos[r['surname']] = s_pos.get(r['surname'], 0) + lbl\n        for i in val_idx:\n            r = records[i]\n            city_te[i] = _smoothed_target(r['city'], c_cnt, c_pos, smoothing, prior)\n            surname_te[i] = _smoothed_target(r['surname'], s_cnt, s_pos, smoothing, prior)\n\n    return city_te, surname_te\n\n\ndef _raw_numeric(records, enc, oof_city=None, oof_surname=None):\n    \"\"\"\n    Builds the unscaled numeric columns (city frequency, CV city target,\n    surname frequency, CV surname target, year) for a list of records.\n    \"\"\"\n    n = len(records)\n    city_counts = enc['field_counts']['city']\n    city_positives = enc['field_positives']['city']\n    surname_counts = enc['field_counts']['surname']\n    surname_positives = enc['field_positives']['surname']\n    smoothing = enc['smoothing']\n    prior = enc['prior']\n    n_train = enc['n_train'] if enc['n_train'] else 1\n\n    numeric = np.zeros((n, len(NUMERIC_FIELDS)), dtype=float)\n    for i, r in enumerate(records):\n        city_freq = city_counts.get(r['city'], 0) / n_train\n        city_target = oof_city[i] if oof_city is not None else _smoothed_target(\n            r['city'], city_counts, city_positives, smoothing, prior\n        )\n        surname_freq = surname_counts.get(r['surname'], 0) / n_train\n        surname_target = oof_surname[i] if oof_surname is not None else _smoothed_target(\n            r['surname'], surname_counts, surname_positives, smoothing, prior\n        )\n        numeric[i] = (city_freq, city_target, surname_freq, surname_target, r['year'])\n    return numeric\n\n\ndef fit_encoders(records, labels, cv_folds=5, seed=42):\n    \"\"\"\n    Learns every mapping needed to transform records: one-hot vocabularies,\n    frequency tables, CV target encodings for city and surname, and numeric\n    standardization statistics. Fit this on the training split only.\n    \"\"\"\n    n = len(records)\n    enc = {\n        'cat_maps': {},\n        'field_counts': {},\n        'field_positives': {'city': {}, 'surname': {}},\n        'numeric_stats': {},\n        'token_keep': {},\n        'prior': (sum(labels) / n) if n else 0.0,\n        'smoothing': TARGET_SMOOTHING,\n        'n_train': n,\n    }\n\n    for field in CATEGORICAL_FIELDS:\n        values = sorted({r[field] for r in records})\n        enc['cat_maps'][field] = {v: i for i, v in enumerate(values)}\n\n    for field in FREQUENCY_FIELDS:\n        counts = {}\n        positives = {}\n        for r, label in zip(records, labels):\n            val = r[field]\n            counts[val] = counts.get(val, 0) + 1\n            positives[val] = positives.get(val, 0) + int(label)\n        enc['field_counts'][field] = counts\n        enc['field_positives'][field] = positives\n\n    # Bucket rare values so Naive Bayes does not pay for a huge token vocabulary\n    enc['token_keep']['city'] = {\n        c for c, count in enc['field_counts']['city'].items() if count >= TOKEN_MIN_CITY\n    }\n    enc['token_keep']['surname'] = {\n        s for s, count in enc['field_counts']['surname'].items() if count >= TOKEN_MIN_SURNAME\n    }\n\n    # Out-of-fold CV target encodings for the training rows (prevents self-leakage)\n    oof_city, oof_surname = _compute_oof_targets(\n        records, labels, cv_folds=cv_folds, smoothing=TARGET_SMOOTHING, seed=seed\n    )\n    enc['oof_city'] = oof_city\n    enc['oof_surname'] = oof_surname\n\n    # Standardize numeric columns with training-split mean and std\n    raw = _raw_numeric(records, enc, oof_city=oof_city, oof_surname=oof_surname)\n    means = raw.mean(axis=0) if n else np.zeros(len(NUMERIC_FIELDS))\n    stds = raw.std(axis=0) if n else np.ones(len(NUMERIC_FIELDS))\n    stds[stds == 0.0] = 1.0\n    for j, field in enumerate(NUMERIC_FIELDS):\n        enc['numeric_stats'][field] = (means[j], stds[j])\n\n    return enc\n\n\ndef transform(records, enc, is_train=False):\n    \"\"\"\n    Converts records into the numeric feature matrix used by k-NN and the\n    Perceptron: scaled one-hot blocks for low-cardinality fields plus\n    standardized frequency, CV target-encoded city/surname, and year columns.\n    \"\"\"\n    n = len(records)\n    blocks = []\n\n    for field in CATEGORICAL_FIELDS:\n        mapping = enc['cat_maps'][field]\n        block = np.zeros((n, len(mapping)), dtype=np.float32)\n        for i, r in enumerate(records):\n            j = mapping.get(r[field])\n            if j is not None:\n                block[i, j] = ONEHOT_SCALE\n        blocks.append(block)\n\n    use_oof = is_train and n == enc['n_train']\n    numeric = _raw_numeric(\n        records,\n        enc,\n        oof_city=enc['oof_city'] if use_oof else None,\n        oof_surname=enc['oof_surname'] if use_oof else None,\n    )\n    for j, field in enumerate(NUMERIC_FIELDS):\n        mean, std = enc['numeric_stats'][field]\n        numeric[:, j] = (numeric[:, j] - mean) / std\n    blocks.append(numeric.astype(np.float32))\n\n    return np.hstack(blocks)\n\n\ndef records_to_tokens(records, enc):\n    \"\"\"\n    Converts records into fixed-length token tuples for categorical Naive Bayes:\n    one discrete token per attribute, with rare cities/surnames folded into\n    OTHER/RARE buckets so the vocabulary stays manageable.\n    \"\"\"\n    keep = enc['token_keep']\n    tokens = []\n    for r in records:\n        city = r['city'] if r['city'] in keep['city'] else 'OTHER'\n        surname = r['surname'] if r['surname'] in keep['surname'] else 'RARE'\n        tokens.append((\n            'PARTY:' + r['party'],\n            'REGION:' + r['region'],\n            'POSITION:' + r['position'],\n            'PROVINCE:' + r['province'],\n            'CITY:' + city,\n            'SURNAME:' + surname,\n            'YEAR:' + str(int(r['year'])),\n        ))\n    return tokens\n\n\ndef stratified_split(labels, test_fraction=0.30, seed=42):\n    \"\"\"\n    Returns (train_indices, test_indices) for a shuffled, class-stratified split\n    so both sides keep the same class balance as the full dataset.\n    \"\"\"\n    rng = random.Random(seed)\n    by_class = {}\n    for i, label in enumerate(labels):\n        by_class.setdefault(int(label), []).append(i)\n\n    train, test = [], []\n    for indices in by_class.values():\n        rng.shuffle(indices)\n        n_test = int(round(len(indices) * test_fraction))\n        if len(indices) > 1:\n            n_test = max(1, min(n_test, len(indices) - 1))\n        test.extend(indices[:n_test])\n        train.extend(indices[n_test:])\n\n    rng.shuffle(train)\n    rng.shuffle(test)\n    return np.array(train, dtype=int), np.array(test, dtype=int)\n\n\ndef stratified_k_folds(labels, n_splits=5, seed=42):\n    \"\"\"\n    Returns a list of n_splits index arrays with class-stratified folds so\n    every fold preserves the overall dynasty ratio.\n    \"\"\"\n    rng = random.Random(seed)\n    by_class = {}\n    for i, label in enumerate(labels):\n        by_class.setdefault(int(label), []).append(i)\n\n    folds = [[] for _ in range(n_splits)]\n    for indices in by_class.values():\n        rng.shuffle(indices)\n        for pos, idx in enumerate(indices):\n            folds[pos % n_splits].append(idx)\n\n    for fold in folds:\n        rng.shuffle(fold)\n    return [np.array(fold, dtype=int) for fold in folds]\n", "knn_model.py": "# k-Nearest Neighbours. The single-point helpers (minkow_distance / predict_knn)\n# document the algorithm step by step; run_knn_experiment and sweep_knn_k use\n# vectorized float32 NumPy math so the full 86k-row dataset finishes quickly.\nimport numpy as np\n\n\ndef minkow_distance(x, v, p):\n    \"\"\"\n    Calculates the Minkowski distance between two feature vectors x and v\n    raised to power p (p=2 for Euclidean distance).\n    \"\"\"\n    d = 0.0\n    for i in range(len(x)):\n        # Sum absolute differences raised to the p-th power element-wise\n        d += abs(x[i] - v[i]) ** p\n    d = d ** (1 / p)  # Take the 1/p-th root\n    return d\n\n\ndef predict_knn(train_x, train_y, test_point, k, p, weighted=True):\n    \"\"\"\n    Predicts the target label for a single test point using k-Nearest Neighbors\n    by computing distances, sorting, and performing a distance-weighted (or\n    unweighted majority) vote.\n    Reference implementation: called per test point, so it is O(n*d) in Python.\n    \"\"\"\n    distances = []\n    freq = {}\n\n    for i in range(len(train_x)):\n        dist = minkow_distance(test_point, train_x[i], p)\n        distances.append((dist, train_y[i]))\n\n    distances.sort()\n    k_nearest = distances[:k]\n\n    for dist, label in k_nearest:\n        weight = (1.0 / (dist + 1e-6)) if weighted else 1.0\n        freq[label] = freq.get(label, 0.0) + weight\n\n    max_value = max(freq, key=freq.get)\n    return max_value\n\n\ndef _resolve_metric(p, metric):\n    if metric is not None:\n        return metric\n    if p == 2:\n        return 'euclidean'\n    if p == 1:\n        return 'manhattan'\n    raise ValueError(f\"Unsupported p={p}; use metric='euclidean', 'manhattan', or 'cosine'\")\n\n\ndef _top_k_neighbors(X_train, y_train, X_test, max_k, metric='cosine', chunk_size=1000):\n    \"\"\"\n    Computes the nearest max_k training neighbors for every row in X_test once,\n    returning sorted (distances, labels) arrays of shape (n_test, max_k).\n    \"\"\"\n    train = np.asarray(X_train, dtype=np.float32)\n    labels = np.asarray(y_train, dtype=int)\n    test = np.asarray(X_test, dtype=np.float32)\n\n    n_train = train.shape[0]\n    n_test = test.shape[0]\n    if n_train == 0:\n        raise ValueError(\"training set is empty\")\n    max_k = max(1, min(max_k, n_train))\n\n    if metric == 'cosine':\n        train_norm = train / (np.linalg.norm(train, axis=1, keepdims=True) + 1e-8)\n        test_norm = test / (np.linalg.norm(test, axis=1, keepdims=True) + 1e-8)\n    elif metric == 'euclidean':\n        train_sq = np.einsum('ij,ij->i', train, train)\n    elif metric == 'manhattan':\n        # Identify scaled-binary columns (values in {0, c}) so |a - b| reduces to\n        # a fast BLAS dot product; remaining dense columns use column-wise diffs.\n        col_max = train.max(axis=0)\n        is_two_val = np.all((train == 0.0) | (train == col_max), axis=0) & (col_max > 0.0)\n        bin_cols = np.where(is_two_val)[0]\n        dense_cols = np.where(~is_two_val)[0]\n        if len(bin_cols) > 0:\n            col_scales = col_max[bin_cols]\n            train_bin = train[:, bin_cols] / col_scales\n            test_bin = test[:, bin_cols] / col_scales\n            train_bin_sum = train[:, bin_cols].sum(axis=1)\n        train_dense = train[:, dense_cols] if len(dense_cols) > 0 else None\n        test_dense = test[:, dense_cols] if len(dense_cols) > 0 else None\n    else:\n        raise ValueError(f\"Unknown metric: {metric}\")\n\n    top_dists = np.empty((n_test, max_k), dtype=np.float32)\n    top_labels = np.empty((n_test, max_k), dtype=labels.dtype)\n\n    for start in range(0, n_test, chunk_size):\n        end = min(start + chunk_size, n_test)\n        rows = np.arange(end - start)[:, None]\n\n        if metric == 'cosine':\n            dists = np.maximum(0.0, 1.0 - (test_norm[start:end] @ train_norm.T))\n        elif metric == 'euclidean':\n            blk = test[start:end]\n            blk_sq = np.einsum('ij,ij->i', blk, blk)\n            dist_sq = np.maximum(0.0, blk_sq[:, None] + train_sq[None, :] - 2.0 * (blk @ train.T))\n            dists = np.sqrt(dist_sq)\n        else:  # manhattan\n            if len(bin_cols) > 0:\n                blk_b = test_bin[start:end]\n                blk_sum = test[start:end, bin_cols].sum(axis=1)\n                dists = np.maximum(\n                    0.0,\n                    blk_sum[:, None] + train_bin_sum[None, :] - 2.0 * ((blk_b * col_scales) @ train_bin.T),\n                )\n            else:\n                dists = np.zeros((end - start, n_train), dtype=np.float32)\n            if len(dense_cols) > 0:\n                blk_d = test_dense[start:end]\n                for c in range(len(dense_cols)):\n                    dists += np.abs(blk_d[:, c:c + 1] - train_dense[:, c:c + 1].T)\n\n        if max_k < n_train:\n            idx = np.argpartition(dists, max_k - 1, axis=1)[:, :max_k]\n        else:\n            idx = np.broadcast_to(np.arange(n_train), (end - start, n_train))\n\n        order = np.argsort(dists[rows, idx], axis=1)\n        sorted_idx = idx[rows, order]\n        top_dists[start:end] = dists[rows, sorted_idx]\n        top_labels[start:end] = labels[sorted_idx]\n\n    return top_dists, top_labels\n\n\ndef _vote_from_neighbors(top_dists, top_labels, k, weighted=True):\n    \"\"\"Computes binary predictions (0 or 1) from sorted top-k neighbors.\"\"\"\n    k_dists = top_dists[:, :k]\n    k_labels = top_labels[:, :k]\n    if not weighted:\n        return (k_labels.mean(axis=1) > 0.5).astype(int)\n    weights = 1.0 / (k_dists + 1e-6)\n    w1 = (weights * k_labels).sum(axis=1)\n    w0 = (weights * (1 - k_labels)).sum(axis=1)\n    return (w1 > w0).astype(int)\n\n\ndef sweep_knn_k(X_train, y_train, X_test, k_values=range(1, 26, 2), p=2,\n                metric=None, weighted=True, chunk_size=1000):\n    \"\"\"\n    Computes distances once up to max(k_values) and returns a dict mapping each\n    k in k_values to its prediction array.\n    \"\"\"\n    metric_name = _resolve_metric(p, metric)\n    k_list = list(k_values)\n    top_dists, top_labels = _top_k_neighbors(\n        X_train, y_train, X_test, max(k_list), metric=metric_name, chunk_size=chunk_size\n    )\n    return {k: _vote_from_neighbors(top_dists, top_labels, k, weighted=weighted) for k in k_list}\n\n\ndef run_knn_experiment(X_train, y_train, X_test, y_test, k=5, p=2, metric=None,\n                       weighted=True, chunk_size=1000):\n    \"\"\"\n    Evaluates k-NN over the test set using vectorized chunked distances and\n    optional inverse-distance weighting, returning accuracy and predictions.\n    \"\"\"\n    metric_name = _resolve_metric(p, metric)\n    top_dists, top_labels = _top_k_neighbors(\n        X_train, y_train, X_test, k, metric=metric_name, chunk_size=chunk_size\n    )\n    predictions = _vote_from_neighbors(top_dists, top_labels, k, weighted=weighted)\n    truth = np.asarray(y_test, dtype=int)\n    accuracy = 100.0 * float(np.mean(predictions == truth))\n    return accuracy, predictions.tolist()\n", "perceptron_model.py": "# Averaged Perceptron with learning-rate decay and F1 threshold tuning.\n# On non-linearly-separable data, averaging weights across updates stabilizes\n# the decision boundary, while sweeping the decision threshold optimizes F1 on\n# the 73/27 imbalanced dataset.\nimport numpy as np\n\n\ndef train_perceptron(X_train, y_train, learning_rate=0.2, bias_weight=0.0,\n                     max_iterations=25, decay=0.1, averaged=True, seed=42):\n    \"\"\"\n    Trains a bipolar Perceptron on the training matrix. Samples are shuffled each\n    epoch, the learning rate decays as lr / (1 + decay * epoch), and weights are\n    optionally averaged across all updates (Averaged Perceptron).\n    \"\"\"\n    X = np.asarray(X_train, dtype=np.float64)\n    n_samples, n_features = X.shape\n\n    # Prepend bias term x0 = 1.0 to every feature vector\n    X_bias = np.hstack([np.ones((n_samples, 1)), X])\n\n    # Map binary target classes (0 -> -1.0, 1 -> 1.0) for bipolar thresholding\n    targets = np.where(np.asarray(y_train) == 1, 1.0, -1.0)\n\n    weights = np.zeros(n_features + 1, dtype=np.float64)\n    weights[0] = bias_weight\n    weight_sum = np.zeros(n_features + 1, dtype=np.float64)\n    total_steps = 0\n\n    rng = np.random.default_rng(seed)\n\n    for epoch in range(max_iterations):\n        lr_epoch = learning_rate / (1.0 + decay * epoch)\n        updates = 0\n        for i in rng.permutation(n_samples):\n            row = X_bias[i]\n            y_pred = 1.0 if row @ weights >= 0.0 else -1.0\n            if y_pred != targets[i]:\n                weights += lr_epoch * row * (targets[i] - y_pred)\n                updates += 1\n            if averaged:\n                weight_sum += weights\n                total_steps += 1\n        if updates == 0:  # converged\n            break\n\n    if averaged and total_steps > 0:\n        return weight_sum / total_steps\n    return weights\n\n\ndef find_best_f1_threshold(scores, y_true):\n    \"\"\"\n    Sweeps candidate thresholds over the training decision scores and returns\n    the threshold that maximizes F1 on the positive (1) class.\n    \"\"\"\n    scores = np.asarray(scores, dtype=np.float64)\n    truth = np.asarray(y_true, dtype=int) == 1\n    candidates = np.quantile(scores, np.linspace(0.05, 0.95, 91))\n\n    best_thresh = 0.0\n    best_f1 = -1.0\n    for t in candidates:\n        pred = scores >= t\n        tp = int(np.sum(pred & truth))\n        fp = int(np.sum(pred & ~truth))\n        fn = int(np.sum(~pred & truth))\n        denom = 2 * tp + fp + fn\n        f1 = (2.0 * tp / denom) if denom > 0 else 0.0\n        if f1 > best_f1:\n            best_f1 = f1\n            best_thresh = float(t)\n    return best_thresh\n\n\ndef predict_perceptron(weights, test_point, threshold=0.0):\n    \"\"\"\n    Predicts the class label for a single test point using trained Perceptron\n    weights, mapping the score relative to threshold back to 0 or 1.\n    \"\"\"\n    x_values = np.concatenate(([1.0], np.asarray(test_point, dtype=np.float64)))\n    return 1 if x_values @ np.asarray(weights) >= threshold else 0\n\n\ndef run_perceptron_experiment(X_train, y_train, X_test, y_test, lr=0.2, bias=0.0,\n                              max_iter=25, decay=0.1, averaged=True,\n                              tune_threshold=True, seed=42):\n    \"\"\"\n    Trains the Averaged Perceptron, optionally sweeps the decision threshold on\n    training scores to maximize F1, and evaluates on the test matrix.\n    Returns (accuracy, weights, predictions, threshold).\n    \"\"\"\n    weights = train_perceptron(\n        X_train, y_train,\n        learning_rate=lr,\n        bias_weight=bias,\n        max_iterations=max_iter,\n        decay=decay,\n        averaged=averaged,\n        seed=seed,\n    )\n\n    X_train_arr = np.asarray(X_train, dtype=np.float64)\n    X_test_arr = np.asarray(X_test, dtype=np.float64)\n\n    threshold = 0.0\n    if tune_threshold:\n        train_scores = X_train_arr @ weights[1:] + weights[0]\n        threshold = find_best_f1_threshold(train_scores, y_train)\n\n    test_scores = X_test_arr @ weights[1:] + weights[0]\n    predictions = (test_scores >= threshold).astype(int)\n\n    truth = np.asarray(y_test, dtype=int)\n    accuracy = 100.0 * float(np.mean(predictions == truth))\n    return accuracy, weights, predictions.tolist()\n", "naive_bayes_model.py": "# Categorical Naive Bayes over discrete attribute tokens.\n#\n# Each record becomes one token per attribute, e.g.\n#   ('PARTY:KAMPI', 'REGION:...', 'POSITION:COUNCILOR', ..., 'YEAR:2016')\n# and every token position gets its own vocabulary. This is the standard\n# categorical formulation: P(class) * product over attributes of\n# (count(token | class) + k) / (count(class) + k * vocabulary_size).\n#\n# The earlier version treated every column of the one-hot matrix as an\n# independent feature. A 378-category party field then contributed 377 \"0\"\n# tokens per row, which drowned the single informative \"1\" and left the class\n# priors to decide almost every prediction.\nimport math\n\n\ndef train_naive_bayes(tokens_train, y_train, k=1.0):\n    \"\"\"\n    Trains a categorical Naive Bayes model with additive (Laplace) smoothing k.\n    Accepts token tuples; vocabulary sizes come from the training split only.\n    \"\"\"\n    classes = sorted({int(label) for label in y_train})\n    n_positions = len(tokens_train[0])\n\n    class_counts = {c: 0 for c in classes}\n    token_counts = {c: [dict() for _ in range(n_positions)] for c in classes}\n    vocabularies = [set() for _ in range(n_positions)]\n\n    for tokens, label in zip(tokens_train, y_train):\n        class_counts[label] += 1\n        for j, token in enumerate(tokens):\n            counts = token_counts[label][j]\n            counts[token] = counts.get(token, 0) + 1\n            vocabularies[j].add(token)\n\n    total_samples = len(tokens_train)\n    priors = {c: class_counts[c] / total_samples for c in classes}\n\n    return {\n        'classes': classes,\n        'priors': priors,\n        'class_counts': class_counts,\n        'token_counts': token_counts,\n        'vocab_sizes': [len(vocab) for vocab in vocabularies],\n        'k': k,\n    }\n\n\ndef compute_log_posteriors(model, tokens):\n    \"\"\"\n    Computes the unnormalized log posterior for each class by summing the\n    log-likelihood of every attribute and adding the log class prior.\n    Working in log space avoids underflow when many probabilities are multiplied.\n    \"\"\"\n    k = model['k']\n    scores = {}\n\n    for label in model['classes']:\n        score = math.log(model['priors'][label])\n        denominator_base = model['class_counts'][label]\n        counts_for_class = model['token_counts'][label]\n\n        for j, token in enumerate(tokens):\n            count = counts_for_class[j].get(token, 0)\n            numerator = count + k\n            denominator = denominator_base + k * model['vocab_sizes'][j]\n            score += math.log(numerator / denominator)\n\n        scores[label] = score\n\n    return scores\n\n\ndef predict_naive_bayes(model, tokens):\n    \"\"\"\n    Predicts the class label with the highest log posterior.\n    Ties resolve to the smallest label so results are reproducible.\n    \"\"\"\n    scores = compute_log_posteriors(model, tokens)\n    best_label = model['classes'][0]\n    for label in model['classes'][1:]:\n        if scores[label] > scores[best_label]:\n            best_label = label\n    return best_label\n\n\ndef run_naive_bayes_experiment(tokens_train, y_train, tokens_test, y_test, k=1.0):\n    \"\"\"\n    Trains the model on the training tokens and evaluates it against the test\n    tokens, returning test accuracy and prediction outputs.\n    \"\"\"\n    model = train_naive_bayes(tokens_train, y_train, k=k)\n\n    correct = 0\n    predictions = []\n\n    for tokens, truth in zip(tokens_test, y_test):\n        pred = predict_naive_bayes(model, tokens)\n        predictions.append(pred)\n        if pred == truth:\n            correct += 1\n\n    accuracy = (correct / len(tokens_test)) * 100\n    return accuracy, predictions\n", "metrics.py": "# Evaluation helpers. Accuracy alone hides a lot on this dataset: 73% of\n# candidates are not dynasty members, so a model that always predicts 0 already\n# looks decent. Precision, recall and F1 are reported alongside it.\nfrom collections import Counter\n\n\ndef evaluate(name, y_true, y_pred, positive=1):\n    \"\"\"\n    Returns accuracy plus precision/recall/F1 for the positive (dynasty) class\n    and the 2x2 confusion matrix counts.\n    \"\"\"\n    tp = fp = fn = tn = 0\n    for truth, pred in zip(y_true, y_pred):\n        if truth == positive and pred == positive:\n            tp += 1\n        elif truth != positive and pred == positive:\n            fp += 1\n        elif truth == positive and pred != positive:\n            fn += 1\n        else:\n            tn += 1\n\n    total = len(y_true)\n    accuracy = 100.0 * (tp + tn) / total if total else 0.0\n    precision = 100.0 * tp / (tp + fp) if (tp + fp) else 0.0\n    recall = 100.0 * tp / (tp + fn) if (tp + fn) else 0.0\n    f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else 0.0\n\n    return {\n        'name': name,\n        'accuracy': accuracy,\n        'precision': precision,\n        'recall': recall,\n        'f1': f1,\n        'tp': tp, 'fp': fp, 'fn': fn, 'tn': tn,\n    }\n\n\ndef majority_baseline(y_train, y_test):\n    \"\"\"\n    Accuracy of always predicting the most frequent training class.\n    Any model below this line is worse than doing nothing.\n    \"\"\"\n    if not y_train:\n        return 0.0\n    majority = Counter(y_train).most_common(1)[0][0]\n    correct = sum(1 for label in y_test if label == majority)\n    return 100.0 * correct / len(y_test) if y_test else 0.0\n\n\ndef format_report(results, baseline=None):\n    \"\"\"Renders evaluation dicts as an aligned table.\"\"\"\n    header = f\"{'model':<22}{'acc %':>8}{'prec %':>8}{'rec %':>8}{'f1 %':>8}{'tp':>7}{'fp':>7}{'fn':>7}{'tn':>7}\"\n    lines = [header, '-' * len(header)]\n    for r in results:\n        lines.append(\n            f\"{r['name']:<22}{r['accuracy']:>8.2f}{r['precision']:>8.2f}\"\n            f\"{r['recall']:>8.2f}{r['f1']:>8.2f}\"\n            f\"{r['tp']:>7}{r['fp']:>7}{r['fn']:>7}{r['tn']:>7}\"\n        )\n    if baseline is not None:\n        lines.append('-' * len(header))\n        lines.append(f\"{'majority baseline':<22}{baseline:>8.2f}\")\n    return '\\n'.join(lines)\n" };
+    const REPO_RAW = "https://raw.githubusercontent.com/AJBDECASTRO/CMSC170-BACKSEATBOYS/main/";
+
+    function buildRunnerScript() {
+      const limit = parseInt(document.getElementById("cfg-limit").value, 10);
+      const folds = parseInt(document.getElementById("cfg-folds").value, 10);
+      const knnMetric = document.getElementById("cfg-knn-metric").value;
+      const knnK = document.getElementById("cfg-knn-k").value;
+      const knnWeighted = document.getElementById("cfg-knn-weighted").checked ? "True" : "False";
+      const percLr = parseFloat(document.getElementById("cfg-perc-lr").value) || 0.2;
+      const percEp = parseInt(document.getElementById("cfg-perc-ep").value, 10) || 25;
+      const percAvg = document.getElementById("cfg-perc-avg").checked ? "True" : "False";
+      const percThresh = document.getElementById("cfg-perc-thresh").checked ? "True" : "False";
+      const nbK = document.getElementById("cfg-nb-k").value;
+
+      const knnBlock = knnK === "sweep"
+        ? `    best_k, best_knn = None, None
+    oof_by_k = {k: np.zeros(len(labels), dtype=int) for k in range(1, 26, 2)}
+    for fd in fold_data:
+        preds_by_k = sweep_knn_k(fd['X_train'], fd['y_train'], fd['X_val'],
+                                 k_values=range(1, 26, 2), metric='${knnMetric}', weighted=${knnWeighted})
+        for k, preds in preds_by_k.items():
+            oof_by_k[k][fd['val_idx']] = preds
+    for k, oof in oof_by_k.items():
+        r = evaluate(f'k-NN (${knnMetric}, k={k})', labels, oof)
+        if best_knn is None or r['f1'] > best_knn['f1']:
+            best_k, best_knn = k, r
+    results.append(best_knn)`
+        : `    oof_knn = np.zeros(len(labels), dtype=int)
+    for fd in fold_data:
+        _, preds = run_knn_experiment(fd['X_train'], fd['y_train'], fd['X_val'], fd['y_val'],
+                                      k=${knnK}, metric='${knnMetric}', weighted=${knnWeighted})
+        oof_knn[fd['val_idx']] = preds
+    results.append(evaluate('k-NN (${knnMetric}, k=${knnK})', labels, oof_knn))`;
+
+      const nbBlock = nbK === "sweep"
+        ? `    best_nb = None
+    for k_s in (0.1, 0.5, 1.0, 2.0, 5.0):
+        oof_nb = np.zeros(len(labels), dtype=int)
+        for fd in fold_data:
+            _, preds = run_naive_bayes_experiment(fd['tok_train'], fd['y_train'], fd['tok_val'], fd['y_val'], k=k_s)
+            oof_nb[fd['val_idx']] = preds
+        r = evaluate(f'Naive Bayes (k={k_s})', labels, oof_nb)
+        print(f"  NB k={k_s:<4} -> acc={r['accuracy']:.2f}% prec={r['precision']:.2f}% rec={r['recall']:.2f}% f1={r['f1']:.2f}%")
+        if best_nb is None or r['f1'] > best_nb['f1']:
+            best_nb = r
+    results.append(best_nb)`
+        : `    oof_nb = np.zeros(len(labels), dtype=int)
+    for fd in fold_data:
+        _, preds = run_naive_bayes_experiment(fd['tok_train'], fd['y_train'], fd['tok_val'], fd['y_val'], k=${nbK})
+        oof_nb[fd['val_idx']] = preds
+    results.append(evaluate('Naive Bayes (k=${nbK})', labels, oof_nb))`;
+
+      return `import json, random, time
+import numpy as np
+
+from data_preprocessing import (
+    load_dataset, extract_features, fit_encoders,
+    transform, records_to_tokens, stratified_k_folds,
+)
+from knn_model import sweep_knn_k, run_knn_experiment
+from perceptron_model import run_perceptron_experiment
+from naive_bayes_model import run_naive_bayes_experiment
+from metrics import evaluate, format_report, majority_baseline
+
+t0 = time.perf_counter()
+records, labels = extract_features(load_dataset('dataset.csv'))
+labels = np.asarray(labels, dtype=int)
+
+SAMPLE_LIMIT = ${limit === 0 ? "None" : limit}
+if SAMPLE_LIMIT and SAMPLE_LIMIT < len(records):
+    rng = random.Random(42)
+    keep = sorted(rng.sample(range(len(records)), SAMPLE_LIMIT))
+    records = [records[i] for i in keep]
+    labels = labels[keep]
+
+N_FOLDS = ${folds}
+folds = stratified_k_folds(labels, n_splits=N_FOLDS, seed=42)
+fold_data = []
+for f in range(N_FOLDS):
+    val_idx = folds[f]
+    tr_idx = np.concatenate([folds[j] for j in range(N_FOLDS) if j != f])
+    tr_rec = [records[i] for i in tr_idx]
+    va_rec = [records[i] for i in val_idx]
+    y_tr, y_va = labels[tr_idx], labels[val_idx]
+    enc = fit_encoders(tr_rec, y_tr, cv_folds=N_FOLDS, seed=42 + f)
+    fold_data.append({
+        'val_idx': val_idx,
+        'X_train': transform(tr_rec, enc, is_train=True),
+        'X_val': transform(va_rec, enc, is_train=False),
+        'tok_train': records_to_tokens(tr_rec, enc),
+        'tok_val': records_to_tokens(va_rec, enc),
+        'y_train': y_tr,
+        'y_val': y_va,
+    })
+
+print(f"Loaded {len(records)} rows ({fold_data[0]['X_train'].shape[1]} features, {N_FOLDS}-fold CV)")
+results = []
+
+# 1. Averaged Perceptron
+oof_perc = np.zeros(len(labels), dtype=int)
+for f, fd in enumerate(fold_data):
+    _, _, preds = run_perceptron_experiment(
+        fd['X_train'], fd['y_train'], fd['X_val'], fd['y_val'],
+        lr=${percLr}, bias=0.0, max_iter=${percEp}, decay=0.1,
+        averaged=${percAvg}, tune_threshold=${percThresh}, seed=42 + f
+    )
+    oof_perc[fd['val_idx']] = preds
+results.append(evaluate('Averaged Perceptron', labels, oof_perc))
+
+# 2. k-Nearest Neighbors
+${knnBlock}
+
+# 3. Categorical Naive Bayes
+${nbBlock}
+
+baseline = majority_baseline(labels.tolist(), labels.tolist())
+print()
+print(format_report(results, baseline=baseline))
+print(f"\\nCompleted in {time.perf_counter() - t0:.2f}s")
+
+# Export structured results back to the webpage UI
+WEB_RESULTS_JSON = json.dumps({'results': results, 'baseline': baseline, 'rows': len(records)})
+`;
+    }
+
+    const FILE_STATE = {
+      "runner.py": "",
+      ...EMBEDDED_MODULES
+    };
+    let activeFile = "runner.py";
+    const viewerEl = document.getElementById("code-viewer");
+    FILE_STATE["runner.py"] = buildRunnerScript();
+    viewerEl.textContent = FILE_STATE["runner.py"];
+
+    document.querySelectorAll("#code-tabs .tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#code-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFile = btn.dataset.file;
+        viewerEl.textContent = FILE_STATE[activeFile];
+      });
+    });
+
+    [
+      "cfg-limit", "cfg-folds", "cfg-knn-metric", "cfg-knn-k", "cfg-knn-weighted",
+      "cfg-perc-lr", "cfg-perc-ep", "cfg-perc-avg", "cfg-perc-thresh", "cfg-nb-k"
+    ].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        FILE_STATE["runner.py"] = buildRunnerScript();
+        if (activeFile === "runner.py") viewerEl.textContent = FILE_STATE["runner.py"];
+      });
+    });
+
+    document.getElementById("cfg-dataset").addEventListener("change", (e) => {
+      document.getElementById("upload-wrap").style.display = e.target.value === "upload" ? "flex" : "none";
+    });
+
+    let pyodideInstance = null;
+    let cachedCsvMode = null;
+    let cachedCsvText = null;
+
+    function setStatus(text, state) {
+      document.getElementById("py-status").textContent = text;
+      const dot = document.getElementById("py-dot");
+      dot.className = "status-dot" + (state ? " " + state : "");
+    }
+
+    function appendLog(line) {
+      const out = document.getElementById("py-output");
+      out.textContent += line + "\n";
+      out.scrollTop = out.scrollHeight;
+    }
+
+    async function tryFetchText(urls) {
+      for (const u of urls) {
+        try {
+          const resp = await fetch(u);
+          if (resp.ok) return await resp.text();
+        } catch (_) { }
+      }
+      return null;
+    }
+
+    async function ensurePyodide() {
+      if (pyodideInstance) return pyodideInstance;
+      setStatus("Loading Pyodide runtime...", "busy");
+      pyodideInstance = await loadPyodide({
+        indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/"
+      });
+      setStatus("Loading NumPy package...", "busy");
+      await pyodideInstance.loadPackage("numpy");
+      pyodideInstance.setStdout({ batched: (msg) => appendLog(msg) });
+      pyodideInstance.setStderr({ batched: (msg) => appendLog("[stderr] " + msg) });
+
+      for (const fname of Object.keys(EMBEDDED_MODULES)) {
+        const live = await tryFetchText(["../" + fname]);
+        if (live && FILE_STATE[fname] === EMBEDDED_MODULES[fname]) {
+          FILE_STATE[fname] = live;
+          if (activeFile === fname) viewerEl.textContent = live;
+        }
+      }
+      setStatus("Pyodide + NumPy ready", "ready");
+      return pyodideInstance;
+    }
+
+    async function loadSelectedCsv() {
+      const mode = document.getElementById("cfg-dataset").value;
+      if (mode === "upload") {
+        const file = document.getElementById("cfg-file").files[0];
+        if (!file) throw new Error("Please select a CSV file to upload.");
+        return await file.text();
+      }
+      if (cachedCsvMode === mode && cachedCsvText) return cachedCsvText;
+
+      setStatus(mode === "full" ? "Downloading 86,234-row CSV (6.1 MB)..." : "Loading 3,000-row sample CSV...", "busy");
+      const urls = mode === "full"
+        ? ["../POLDYNASTY_ATENEO_DATASET-Data.csv", REPO_RAW + "POLDYNASTY_ATENEO_DATASET-Data.csv"]
+        : ["./data_sample.csv", "data_sample.csv", REPO_RAW + "docs/data_sample.csv"];
+      const text = await tryFetchText(urls);
+      if (!text) throw new Error("Could not load dataset CSV. Try uploading it via 'Upload Local CSV'.");
+      cachedCsvMode = mode;
+      cachedCsvText = text;
+      return text;
+    }
+
+    function writeWorkspaceToPyodide(py, csvText) {
+      for (const [fname, content] of Object.entries(FILE_STATE)) {
+        if (fname !== "runner.py") {
+          py.FS.writeFile(fname, content);
+        }
+      }
+      py.FS.writeFile("dataset.csv", csvText);
+    }
+
+    document.getElementById("btn-run").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-run");
+      btn.disabled = true;
+      document.getElementById("py-output").textContent = "";
+      FILE_STATE["runner.py"] = buildRunnerScript();
+      if (activeFile === "runner.py") viewerEl.textContent = FILE_STATE["runner.py"];
+
+      try {
+        const py = await ensurePyodide();
+        const csvText = await loadSelectedCsv();
+        writeWorkspaceToPyodide(py, csvText);
+
+        setStatus("Running Python pipeline...", "busy");
+        await new Promise(r => setTimeout(r, 30));
+
+        await py.runPythonAsync(FILE_STATE["runner.py"]);
+
+        const jsonOut = py.globals.get("WEB_RESULTS_JSON");
+        if (jsonOut) {
+          updateDashboardFromRun(JSON.parse(jsonOut));
+        }
+        setStatus("Completed", "ready");
+      } catch (err) {
+        appendLog("\nError: " + (err && err.message ? err.message : String(err)));
+        setStatus("Execution failed", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("btn-predict").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-predict");
+      btn.disabled = true;
+      const outEl = document.getElementById("pred-results");
+      outEl.innerHTML = `<div class="pred-card"><strong>Training in browser...</strong><div style="color:var(--muted);font-size:0.86rem;">Fitting encoders &amp; all 3 models on dataset</div></div>`;
+
+      try {
+        const py = await ensurePyodide();
+        const csvText = await loadSelectedCsv();
+        writeWorkspaceToPyodide(py, csvText);
+
+        const cand = {
+          surname: document.getElementById("cand-surname").value.trim().toUpperCase() || "UNKNOWN",
+          province: document.getElementById("cand-province").value.trim().toUpperCase() || "UNKNOWN",
+          city: document.getElementById("cand-city").value.trim().toUpperCase() || "UNKNOWN",
+          party: document.getElementById("cand-party").value.trim().toUpperCase() || "UNKNOWN",
+          region: document.getElementById("cand-region").value.trim().toUpperCase() || "UNKNOWN",
+          position: document.getElementById("cand-position").value.trim().toUpperCase() || "UNKNOWN",
+          year: parseFloat(document.getElementById("cand-year").value) || 2010.0,
+        };
+
+        setStatus("Predicting candidate...", "busy");
+        await new Promise(r => setTimeout(r, 20));
+
+        py.globals.set("CAND_JSON", JSON.stringify(cand));
+        const resStr = await py.runPythonAsync(`
+import json, math, random
+import numpy as np
+from data_preprocessing import load_dataset, extract_features, fit_encoders, transform, records_to_tokens
+from knn_model import run_knn_experiment
+from perceptron_model import train_perceptron, find_best_f1_threshold, predict_perceptron
+from naive_bayes_model import train_naive_bayes, compute_log_posteriors, predict_naive_bayes
+
+records, labels = extract_features(load_dataset('dataset.csv'))
+labels = np.asarray(labels, dtype=int)
+if len(records) > 3000:
+    rng = random.Random(42)
+    keep = sorted(rng.sample(range(len(records)), 3000))
+    records = [records[i] for i in keep]
+    labels = labels[keep]
+
+enc = fit_encoders(records, labels, cv_folds=5, seed=42)
+X_tr = transform(records, enc, is_train=True)
+tok_tr = records_to_tokens(records, enc)
+
+cand = json.loads(CAND_JSON)
+X_q = transform([cand], enc, is_train=False)
+tok_q = records_to_tokens([cand], enc)[0]
+
+_, knn_pred = run_knn_experiment(X_tr, labels, X_q, [0], k=15, metric='cosine', weighted=True)
+
+w = train_perceptron(X_tr, labels, learning_rate=0.2, max_iterations=25, decay=0.1, averaged=True, seed=42)
+th = find_best_f1_threshold(X_tr @ w[1:] + w[0], labels)
+perc_pred = predict_perceptron(w, X_q[0], threshold=th)
+
+nb_model = train_naive_bayes(tok_tr, labels, k=0.1)
+scores = compute_log_posteriors(nb_model, tok_q)
+m_sc = max(scores.values())
+p0 = math.exp(scores[0] - m_sc)
+p1 = math.exp(scores[1] - m_sc)
+prob1 = p1 / (p0 + p1)
+nb_pred = predict_naive_bayes(nb_model, tok_q)
+
+json.dumps({
+    'knn': int(knn_pred[0]),
+    'perc': int(perc_pred),
+    'nb': int(nb_pred),
+    'nb_prob1': round(prob1 * 100, 1),
+    'n_train': len(records)
+})
+`);
+        const p = JSON.parse(resStr);
+        const tag = (v) => v === 1
+          ? `<span class="pred-tag pred-1">Fat Dynasty (1)</span>`
+          : `<span class="pred-tag pred-0">Non-Dynasty (0)</span>`;
+        outEl.innerHTML = `
+          <div class="pred-card">
+            <strong>k-NN (Cosine, k=15)</strong>
+            <div style="color:var(--muted);font-size:0.82rem;">Trained on ${p.n_train} rows</div>
+            ${tag(p.knn)}
+          </div>
+          <div class="pred-card">
+            <strong>Averaged Perceptron</strong>
+            <div style="color:var(--muted);font-size:0.82rem;">F1-tuned threshold</div>
+            ${tag(p.perc)}
+          </div>
+          <div class="pred-card">
+            <strong>Categorical Naïve Bayes</strong>
+            <div style="color:var(--muted);font-size:0.82rem;">P(fat=1) = ${p.nb_prob1}%</div>
+            ${tag(p.nb)}
+          </div>
+        `;
+        setStatus("Prediction complete", "ready");
+      } catch (err) {
+        outEl.innerHTML = `<div class="pred-card" style="color:var(--danger);">Error: ${err.message || err}</div>`;
+        setStatus("Prediction failed", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    const MODELS = {
+      perc: {
+        title: "Averaged Perceptron — Metric Breakdown",
+        acc: 80.99, prec: 61.31, rec: 77.89, f1: 68.61,
+        tp: "17,918", fp: "11,306", fn: "5,087", tn: "51,923"
+      },
+      knn: {
+        title: "k-NN (Cosine, Weighted, k=21) — Metric Breakdown",
+        acc: 82.44, prec: 68.13, rec: 64.19, f1: 66.10,
+        tp: "14,768", fp: "6,909", fn: "8,237", tn: "56,320"
+      },
+      nb: {
+        title: "Categorical Naïve Bayes (k=0.1) — Metric Breakdown",
+        acc: 82.30, prec: 69.02, rec: 61.04, f1: 64.79,
+        tp: "14,042", fp: "6,302", fn: "8,963", tn: "56,927"
+      }
+    };
+
+    const BAR_DEFS = [
+      { key: "acc", label: "Accuracy", color: "#60a5fa" },
+      { key: "prec", label: "Precision", color: "#a78bfa" },
+      { key: "rec", label: "Recall", color: "#f59e0b" },
+      { key: "f1", label: "F1-Score", color: "#34d399" }
+    ];
+
+    function renderModel(key) {
+      const m = MODELS[key];
+      document.getElementById("cm-title").textContent = m.title;
+      document.getElementById("cm-tp").textContent = m.tp;
+      document.getElementById("cm-fp").textContent = m.fp;
+      document.getElementById("cm-fn").textContent = m.fn;
+      document.getElementById("cm-tn").textContent = m.tn;
+
+      document.getElementById("metric-bars").innerHTML = BAR_DEFS.map(b => `
+        <div>
+          <div class="bar-row-head">
+            <span>${b.label}</span>
+            <strong>${m[b.key].toFixed(2)}%</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${m[b.key]}%;background:${b.color};"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateDashboardFromRun(payload) {
+      const [perc, knn, nb] = payload.results;
+      const mapEntry = (r) => ({
+        title: `${r.name} — Live Browser Run (${payload.rows} rows)`,
+        acc: r.accuracy, prec: r.precision, rec: r.recall, f1: r.f1,
+        tp: r.tp.toLocaleString(), fp: r.fp.toLocaleString(),
+        fn: r.fn.toLocaleString(), tn: r.tn.toLocaleString()
+      });
+      MODELS.perc = mapEntry(perc);
+      MODELS.knn = mapEntry(knn);
+      MODELS.nb = mapEntry(nb);
+
+      document.getElementById("results-subtitle").textContent =
+        `Live browser CV results across ${payload.rows.toLocaleString()} rows.`;
+
+      const tbody = document.getElementById("summary-tbody");
+      tbody.innerHTML = payload.results.map(r => `
+        <tr>
+          <td>${r.name}</td>
+          <td>${r.accuracy.toFixed(2)}%</td>
+          <td>${r.precision.toFixed(2)}%</td>
+          <td>${r.recall.toFixed(2)}%</td>
+          <td class="highlight">${r.f1.toFixed(2)}%</td>
+          <td>${r.tp.toLocaleString()}</td>
+          <td>${r.fp.toLocaleString()}</td>
+          <td>${r.fn.toLocaleString()}</td>
+          <td>${r.tn.toLocaleString()}</td>
+        </tr>
+      `).join("") + `
+        <tr class="muted-row">
+          <td>Majority Baseline (Always Predict 0)</td>
+          <td>${payload.baseline.toFixed(2)}%</td>
+          <td>0.00%</td><td>0.00%</td><td>0.00%</td>
+          <td>0</td><td>0</td><td>-</td><td>-</td>
+        </tr>
+      `;
+
+      const activeTab = document.querySelector("#result-tabs .tab-btn.active");
+      renderModel(activeTab ? activeTab.dataset.model : "perc");
+    }
+
+    document.querySelectorAll("#result-tabs .tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#result-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderModel(btn.dataset.model);
+      });
+    });
+
+    renderModel("perc");
+  </script>
+</body>
+
+</html>

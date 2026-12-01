@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CMSC 170 Project · Philippine Political Dynasty Classification</title>
+  <meta name="description"
+    content="Philippine Political Dynasty Classification using Naive Bayes, Perceptron, and KNN — run the full 5-fold pipeline in your browser.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <span class="brand">CMSC 170 · Backseat Boys</span>
+      <a class="external github" href="https://github.com/AJBDECASTRO/CMSC170-BACKSEATBOYS">GitHub</a>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" id="tab-btn-home" aria-controls="tab-home" aria-selected="true"
+        data-tab="home">Run</button>
+      <button class="tab" role="tab" id="tab-btn-knn" aria-controls="tab-knn" aria-selected="false"
+        data-tab="knn">k-Nearest Neighbours</button>
+      <button class="tab" role="tab" id="tab-btn-perceptron" aria-controls="tab-perceptron" aria-selected="false"
+        data-tab="perceptron">Perceptron</button>
+      <button class="tab" role="tab" id="tab-btn-naive-bayes" aria-controls="tab-naive-bayes" aria-selected="false"
+        data-tab="naive-bayes">Naive Bayes</button>
+    </nav>
+  </div>
+
+  <main>
+    <!-- ------------------------------------------------------------ home -->
+    <section class="wrap tabpanel" id="tab-home" role="tabpanel" aria-labelledby="tab-btn-home">
+      <div class="hero">
+        <h1>CMSC 170 Project</h1>
+        <p class="subtitle">Philippine Political Dynasty Classification using Naive Bayes, Perceptron, and KNN</p>
+      </div>
+
+      <section id="run-panel" class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Run program</h2>
+          </div>
+          <span id="status" class="status" data-state="loading" role="status">Starting…</span>
+        </div>
+
+        <div class="controls">
+          <label class="field">
+            <span>Training rows</span>
+            <select id="rows" disabled>
+              <option value="1000">1,000 · quick</option>
+              <option value="2000">2,000</option>
+              <option value="4000" selected>4,000</option>
+              <option value="8000">8,000 · slower</option>
+              <option value="16000">16,000 · ~2 min</option>
+              <option value="60000">60,000 · ~20 min</option>
+            </select>
+          </label>
+
+          <button id="run" class="btn primary" disabled>
+            <span class="btn-label">Run models</span>
+          </button>
+        </div>
+
+        <ol id="steps" class="steps" hidden>
+          <li data-step="prep">Prepare features &amp; folds</li>
+          <li data-step="knn">k-Nearest Neighbours</li>
+          <li data-step="perceptron">Averaged Perceptron</li>
+          <li data-step="nb">Naive Bayes</li>
+          <li data-step="charts">Charts</li>
+        </ol>
+
+        <div class="summary">
+          <div class="summary-head">
+            <h3>Out-of-fold results</h3>
+            <p id="summary-meta" class="hint">No run yet.</p>
+          </div>
+          <p id="empty" class="empty-state">
+            Choose a row count and press <strong>Run models</strong>.
+          </p>
+          <div id="table-wrap" class="table-scroll" hidden>
+            <table id="results">
+              <thead>
+                <tr>
+                  <th scope="col">Model</th>
+                  <th scope="col">Acc %</th>
+                  <th scope="col">Prec %</th>
+                  <th scope="col">Rec %</th>
+                  <th scope="col">F1 %</th>
+                  <th scope="col">TP</th>
+                  <th scope="col">FP</th>
+                  <th scope="col">FN</th>
+                  <th scope="col">TN</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="charts" class="charts" hidden></div>
+        </div>
+      </section>
+
+      <section class="note">
+        <h2 class="section-title">Running the full experiment locally</h2>
+        <pre class="snippet"><code>git clone https://github.com/AJBDECASTRO/CMSC170-BACKSEATBOYS.git
+cd CMSC170-BACKSEATBOYS
+pip install numpy
+python3 main.py        # full dataset, 5-fold CV</code></pre>
+      </section>
+    </section>
+
+    <!-- ------------------------------------------------------------- k-NN -->
+    <section class="wrap tabpanel doc" id="tab-knn" role="tabpanel" aria-labelledby="tab-btn-knn" hidden>
+      <h1>k-Nearest Neighbours</h1>
+      <p class="lede">
+        k-NN keeps the entire training set and answers a new candidate by looking at the
+        <em>k</em> most similar candidates it already knows, then letting the closer neighbours'
+        labels outvote the farther ones.
+      </p>
+
+      <h2>How it decides</h2>
+      <ol class="doc-list">
+        <li>Every record becomes a feature vector: scaled one-hot blocks for party, region, position
+          and province, plus standardized frequency and target-encoded columns for city and surname,
+          plus the year.</li>
+        <li>The distance between the new record and every training record is computed. Three
+          metrics compete — Euclidean <code>√Σ(x−v)²</code>, Manhattan <code>Σ|x−v|</code>, and
+          cosine <code>1 − (x·v)/(‖x‖‖v‖)</code>.</li>
+        <li>The <em>k</em> closest vectors are kept. Each vote is weighted by
+          <code>1 / (distance + 1e-6)</code>, so a near neighbour counts for far more than a
+          distant one. Unweighted majority voting is also tested.
+        </li>
+        <li>The dynasty class wins if its weighted vote exceeds the other class's.</li>
+      </ol>
+
+      <h2>What this project tunes</h2>
+      <ul class="doc-list">
+        <li><strong>Metric and weighting:</strong> the four combinations (euclidean unweighted,
+          euclidean weighted, manhattan weighted, cosine weighted) are scored on a stratified slice
+          of fold 0, and the best one is used for the full 5-fold run.</li>
+        <li><strong>k:</strong> odd values from 1 to 25. Neighbour distances are computed once per
+          fold up to the largest <em>k</em>, then re-voted for each <em>k</em>, which keeps the
+          86k-row sweep affordable.</li>
+        <li><strong>Scaling:</strong> numeric columns are standardized with training-split mean and
+          standard deviation and the one-hot blocks are divided by <code>√4</code>, so no single
+          block dominates a distance.</li>
+      </ul>
+
+      <h2>Strengths and weaknesses</h2>
+      <p class="doc-p">
+        No training phase and no assumption about the shape of the boundary, so it happily catches
+        non-linear patterns. The cost is prediction: every query compares against every training
+        row, which is why the full dataset takes minutes. It is also sensitive to irrelevant
+        features — the curated encoding above matters as much as the model itself.
+      </p>
+    </section>
+
+    <!-- ------------------------------------------------------- perceptron -->
+    <section class="wrap tabpanel doc" id="tab-perceptron" role="tabpanel" aria-labelledby="tab-btn-perceptron" hidden>
+      <h1>Averaged Perceptron</h1>
+      <p class="lede">
+        A linear classifier that learns by correcting itself: whenever it misclassifies a training
+        candidate, it nudges the weight vector toward the correct answer. Averaging those weights
+        over every update makes it far steadier on data that cannot be perfectly separated.
+      </p>
+
+      <h2>How it learns</h2>
+      <ol class="doc-list">
+        <li>Labels become bipolar targets: dynasty = <code>+1</code>, not dynasty = <code>−1</code>,
+          with a bias term of <code>1</code> prepended to every vector.</li>
+        <li>For each training row, predict the sign of <code>w·x</code>. If it is wrong, update
+          <code>w ← w + ηᵢ (y − ŷ) x</code>; if it is right, leave <code>w</code> alone.
+        </li>
+        <li>The learning rate decays each epoch as <code>η / (1 + decay · epoch)</code>, so early
+          epochs move fast and later ones refine.</li>
+        <li>Instead of returning the final weights, it returns the average of the weights after
+          every update — the averaged perceptron. That average sits closer to the centre of the
+          good region than any single late weight vector.</li>
+      </ol>
+
+      <h2>Handling the class imbalance</h2>
+      <p class="doc-p">
+        About 73% of candidates are not dynasty members, so the default threshold of zero would
+        simply predict "not dynasty" nearly always. After training, decision scores are computed on
+        the training split and the threshold is swept over 91 quantiles (5%–95%); the one with the
+        best F1 on the positive class becomes the cut-off. This trades some accuracy for a much
+        better balance of precision and recall.
+      </p>
+
+      <h2>Strengths and weaknesses</h2>
+      <p class="doc-p">
+        Fast, tiny to store (one weight per feature) and easy to read as a linear score. But the
+        boundary must be a hyperplane, so interactions like "same surname in the same province"
+        are learned only if the features encode them, and the threshold tuning happens on training
+        scores, which can overfit that one split.
+      </p>
+    </section>
+
+    <!-- -------------------------------------------------------- naive bayes -->
+    <section class="wrap tabpanel doc" id="tab-naive-bayes" role="tabpanel" aria-labelledby="tab-btn-naive-bayes"
+      hidden>
+      <h1>Categorical Naive Bayes</h1>
+      <p class="lede">
+        A probabilistic model that asks: given that a candidate is a dynasty member, how likely is
+        each of their attributes? It multiplies those likelihoods together with the class prior and
+        picks the more probable class.
+      </p>
+
+      <h2>How it scores</h2>
+      <p class="doc-p">Each record becomes one discrete token per attribute:</p>
+      <pre class="snippet"><code>('PARTY:KAMPI', 'REGION:...', 'POSITION:COUNCILOR', 'PROVINCE:...',
+ 'CITY:CALANOGAS', 'SURNAME:AAD', 'YEAR:2007')</code></pre>
+      <p class="doc-p">
+        Each token position keeps its own vocabulary, and the decision is the class with the larger
+        posterior:
+      </p>
+      <pre
+        class="snippet"><code>score(c) = log P(c) + Σ_j log( (count(token_j | c) + k) / (count(c) + k · |V_j|) )</code></pre>
+      <ol class="doc-list">
+        <li><code>k</code> is additive (Laplace) smoothing — without it, an attribute value never
+          seen in a class would zero out that class entirely.</li>
+        <li>Everything is summed in log space, because multiplying seven small probabilities
+          underflows.</li>
+        <li>Rare cities (fewer than 50 training rows) and rare surnames (fewer than 5) are folded
+          into <code>OTHER</code> / <code>RARE</code> buckets so the vocabulary stays small.</li>
+        <li>Smoothing is swept over <code>k ∈ {0.1, 0.5, 1, 2, 5}</code> across all folds and the
+          best F1 is reported.</li>
+      </ol>
+
+      <h2>Why it is "naive"</h2>
+      <p class="doc-p">
+        The product assumes every attribute is independent given the class, which is plainly false
+        here — province strongly implies region, and surname correlates with city. The model still
+        works because the ranking of the two class scores is often right even when the probabilities
+        themselves are poorly calibrated. Its appeal is speed: training is one pass of counting.
+      </p>
+
+      <h2>Strengths and weaknesses</h2>
+      <p class="doc-p">
+        Extremely fast to train and naturally handles categorical fields, which is why it uses
+        tokens rather than the numeric matrix. Its weakness is the independence assumption: it
+        cannot weigh evidence the way a linear model with correlated features can, and a single
+        rare attribute can swing a prediction.
+      </p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Built for CMSC 170 , University of the Philippines - Los Banos.</span>
+    <a href="https://github.com/AJBDECASTRO/CMSC170-BACKSEATBOYS">Source on GitHub</a>
+  </footer>
+
+  <noscript>
+    <p class="wrap">This page runs Python in your browser, so JavaScript is required. The code
+      itself is plain Python: <code>python3 main.py</code>.</p>
+  </noscript>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

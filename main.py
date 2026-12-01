@@ -189,6 +189,7 @@ def main():
     print("5-FOLD STRATIFIED CV SUMMARY (OUT-OF-FOLD ACROSS ALL ROWS)")
     print("=" * 70)
     print(format_report(results, baseline=baseline))
+    return results, baseline
 
 
 if __name__ == '__main__':
