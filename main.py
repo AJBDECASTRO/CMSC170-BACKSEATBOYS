@@ -15,7 +15,14 @@ from data_preprocessing import (
 from knn_model import sweep_knn_k
 from perceptron_model import run_perceptron_experiment
 from naive_bayes_model import run_naive_bayes_experiment
-from metrics import evaluate, format_report, majority_baseline
+from metrics import (
+    evaluate,
+    format_bar_chart,
+    format_confusion_matrices,
+    format_report,
+    majority_baseline,
+    save_charts,
+)
 
 DATASET_PATH = 'POLDYNASTY_ATENEO_DATASET-Data.csv'
 N_FOLDS = 5
@@ -69,7 +76,7 @@ def _select_knn_metric(fold_data, labels, max_tune_rows=20000):
     return best_cfg
 
 
-def main():
+def main(save_png_charts=False):
     print("=" * 70)
     print("LOADING AND PREPARING 5-FOLD STRATIFIED CV...")
     print("=" * 70)
@@ -183,14 +190,34 @@ def main():
     print(f"Completed in {time.perf_counter() - t0:.1f}s\n")
     results.append(best_nb_res)
 
-    # --- 4. 5-Fold Out-of-Fold Summary ---
+    # --- 4. 5-Fold Out-of-Fold Summary, Tables & Graphs ---
     baseline = majority_baseline(labels.tolist(), labels.tolist())
     print("=" * 70)
     print("5-FOLD STRATIFIED CV SUMMARY (OUT-OF-FOLD ACROSS ALL ROWS)")
     print("=" * 70)
     print(format_report(results, baseline=baseline))
+    print()
+
+    print("=" * 70)
+    print("CONFUSION MATRICES (ROWS = ACTUAL, COLS = PREDICTED)")
+    print("=" * 70)
+    print(format_confusion_matrices(results))
+    print()
+
+    print("=" * 70)
+    print("METRIC COMPARISON BAR GRAPH")
+    print("=" * 70)
+    print(format_bar_chart(results, baseline=baseline))
+
+    if save_png_charts:
+        saved = save_charts(results, baseline=baseline, output_dir='charts')
+        if saved:
+            print("\nSaved Matplotlib charts:")
+            for path in saved:
+                print(f"  - {path}")
+
     return results, baseline
 
 
 if __name__ == '__main__':
-    main()
+    main(save_png_charts=True)
